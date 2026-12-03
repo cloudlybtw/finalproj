@@ -1,10 +1,18 @@
 {
   "mode": "verify",
-  "completed_at_utc": "2026-11-20T10:50:56.166753+00:00",
+  "completed_at_utc": "2026-11-30T14:05:28.796177+00:00",
   "notebook": "notebooks/fashion_mnist.verified.ipynb",
-  "code_cells": 8,
-  "executed_cells": 8,
+  "code_cells": 9,
+  "executed_cells": 9,
   "error_outputs": 0,
-  "outputs_retained": 21,
-  "sha256": "44a9d8bf38f1fb53609c68b8e5a680748a6323bb7ba22e11e9ee3b9579cb8b29"
+  "outputs_retained": 25,
+  "sha256": "33a17081abe8d716dff4b686427cd1f91e1ce48f2c086622caa187712d4ccd31",
+  "markdown_edits": [
+    {
+      "at_utc": "2026-12-03T14:22:48.557996+00:00",
+      "cell": "title (markdown)",
+      "change": "Team line updated to full names; no code cell or output changed.",
+      "sha256_after_edit": "f38e6e4a6f98b765e6de50508f8e3e1015ca4a93cc1f437e26ce2fabd05a5e6c"
+    }
+  ]
 }

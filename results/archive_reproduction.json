@@ -1,15 +1,12 @@
 {
   "status": "PASS",
-  "checked_at_utc": "2026-11-20T11:12:32.065308+00:00",
-  "retrained_project": "/private/tmp/robt407-package-check-_zogzy4v/robt407-fashion-mnist",
+  "checked_at_utc": "2026-11-30T16:27:56.617596+00:00",
   "command": ".venv/bin/python scripts/run_notebook.py --mode train",
-  "environment": "fresh virtual environment; all 74 pinned requirements installed and pip check passed",
-  "dataset": "All original MD5 checks passed. Three files freshly downloaded; the tiny test-label cache was reused during a slow request and also independently re-downloaded with identical checksum.",
-  "training": "All three baseline candidates and six CNNs refitted from initialization; no checkpoint reuse during fitting.",
+  "environment": "fresh virtual environment (Python 3.14.2) from requirements.txt; pip check passed; data re-downloaded and MD5-verified",
+  "training": "All seven baseline candidates and six CNNs refitted from initialization.",
   "prediction_vectors_identical": 7,
   "test_examples_per_vector": 10000,
-  "test_indices_and_labels_identical": true,
-  "reported_metrics_selected_epochs_parameters_identical": true,
+  "metrics_selected_epochs_identical": true,
   "history_max_absolute_differences": {
     "cnn_11": 0.0,
     "cnn_22": 0.0,
@@ -19,36 +16,34 @@
     "dropout_33": 0.0
   },
   "runtime_file_sha256": {
-    "config.json": "39b8ff376c93919d045b6da9b11ede4956243d9f3657f6245e0eeec283368d5e",
+    "config.json": "20c8ff0979e48dc627dec8d49c7bf65a3867e0f5d3c634cd440ca6f2bb26b514",
     "requirements.txt": "2ed1ad01dde2c9c629eaec2ea8b324ac8394347d12c770d01d0cc8d0b1ee6e48",
-    "notebooks/fashion_mnist.ipynb": "bbcb968817cfd3bd657c2761ba1014806c6ae432e6d211a7d14ecd15960eda20",
-    "scripts/run_notebook.py": "c0338c27499a4f31c2342aa421ebc55296dcceed764376a74d401ef1c9200be8",
-    "scripts/refine_figures.py": "0b27c8d29acfc0db76813d99922bd8a01913666ad7a7a6664c3da97c34b4fc30",
+    "notebooks/fashion_mnist.ipynb": "e73ea6dc903827eff36b2c74f3fe6391660c2017772ffac1f86975890fff98e5",
+    "scripts/run_notebook.py": "ecbe746b87b0ec887167fd6c4ec5036efb8266147168043114e1c980545cce3b",
+    "scripts/make_figures.py": "8004950c9d2b5f34bc89b386418620fbf5a7601f3321eb884f6bb07609ef2a12",
     "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "src/analysis.py": "83bff36d41fbc85687a04c94a2d8802d9d55a021d38aff3f0ce3c9d05730c6b2",
-    "src/data.py": "848271a42e139c0cc416e3dc33c2e94b15c16331d28b9462d3d34b9f6e0b0097",
-    "src/study.py": "8f9e181c8a421c4370749b3373a2705d4a6c1cd3f966f3c0b7fe27be665fb81b"
+    "src/analysis.py": "cfafb930cb7d3a93d1ff31ffd44162f8dd4bfc7e227292431a5aef84e925bcfe",
+    "src/data.py": "7e41c34f350fae0bd8e9ceee3ff0b0c3b3eb4de42abdc95096e7220d0816e368",
+    "src/study.py": "f019b1b4b48d74fb2a8828b2d185a4eade20ada35be8eba85e26265f14291199"
   },
   "notebook_execution": {
     "mode": "train",
-    "completed_at_utc": "2026-11-20T11:12:27.732262+00:00",
+    "completed_at_utc": "2026-11-30T16:27:20.833326+00:00",
     "notebook": "notebooks/fashion_mnist.executed.ipynb",
-    "code_cells": 8,
-    "executed_cells": 8,
+    "code_cells": 9,
+    "executed_cells": 9,
     "error_outputs": 0,
-    "outputs_retained": 97,
-    "sha256": "8d2f37a1c85aea71d4bb7b95b2cad1bd377554d8eb582f4353de57e8a2e9c39d"
+    "outputs_retained": 214,
+    "sha256": "5ace5c2ad68b6f86d5d25497575bfa5566d94eaacc62ce064235d85e4e2e42a4"
   },
-  "reference_times_preserved": true,
   "retraining_seconds": {
-    "logistic": 5.425136708188802,
-    "cnn_11": 54.98221845924854,
-    "cnn_22": 58.56933820899576,
-    "cnn_33": 59.39525058399886,
-    "dropout_11": 59.19733783323318,
-    "dropout_22": 64.77130075031891,
-    "dropout_33": 72.974364916794
+    "logistic": 5.519389957655221,
+    "cnn_11": 252.27491941582412,
+    "cnn_22": 278.18030550377443,
+    "cnn_33": 147.4068144611083,
+    "dropout_11": 140.1711113350466,
+    "dropout_22": 140.2839329559356,
+    "dropout_33": 141.8805611669086
   },
-  "retrained_notebook": "verification/fashion_mnist.retrained.ipynb",
-  "notes": "The report uses the original measured times. Reproduction times are recorded separately; no original model, numerical result, or report was replaced."
+  "note": "Reported times are from the original run; reproduction times are recorded here only."
 }

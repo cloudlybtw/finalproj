@@ -1,22 +1,28 @@
 {
+  "protocol_version": "v2: revised after the 12-epoch pilot (see pilot/README.md)",
   "dataset": "Fashion-MNIST original IDX release (2017), MD5 verified",
   "split_seed": 407,
   "validation_fraction": 0.2,
+  "monitor_size": 12000,
   "seeds": [
     11,
     22,
     33
   ],
   "dropout": 0.3,
-  "epochs": 12,
+  "epochs": 30,
   "batch_size": 128,
   "learning_rate": 0.001,
   "optimizer": "Adam",
   "weight_decay": 0.0,
-  "checkpoint_rule": "highest validation macro-F1, earliest epoch breaks ties",
+  "checkpoint_rule": "highest validation macro-F1 over the full 30-epoch budget, earliest epoch breaks ties",
   "baseline_C": [
+    0.001,
+    0.003,
     0.01,
+    0.03,
     0.1,
+    0.3,
     1.0
   ],
   "baseline_max_iter": 5000,
@@ -24,5 +30,9 @@
   "threads": 4,
   "device": "cpu",
   "primary_metric": "macro-F1",
+  "representative_seed": 11,
+  "bootstrap_replicates": 10000,
+  "bootstrap_seed": 2026,
+  "pilot_epochs": 12,
   "duplicate_policy": "Preserve full official test set. Exclude development hashes present in test. Exclude conflicting-label development hash groups. Keep lowest original index per remaining exact-image hash. Then fixed stratified split."
 }

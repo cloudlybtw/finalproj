@@ -1,0 +1,110 @@
+{
+  "plan": {
+    "written_at_utc": "2026-11-30T23:14:17.489189+00:00",
+    "purpose": "Post-hoc robustness checks on validation data only; no model predicts the test set.",
+    "budget": "Repeat all six CNN runs for 50 epochs with the same seeds and settings. Epochs 1-30 should replay the saved histories exactly. The 30-epoch budget was binding for a variant if, in at least 2 of its 3 seeds, the checkpoint rule over 50 epochs selects an epoch after 30 whose validation macro-F1 is at least 0.25 pp above the 30-epoch selection.",
+    "learning_rate": "Retrain both variants for 30 epochs at learning rates 0.0003 and 0.003 (seeds 11/22/33; 0.001 is the frozen study). 0.001 is an adequate shared rate if, for each variant, its mean selected validation macro-F1 is within 0.25 pp of the best of the three rates. A rate shows a clear dropout effect if all three paired validation differences (dropout - plain) share a sign and their mean exceeds 0.25 pp in magnitude.",
+    "threshold_pp": 0.25
+  },
+  "budget": {
+    "epochs": 50,
+    "prefix_identical_all_runs": true,
+    "binding": {
+      "cnn": false,
+      "dropout": false
+    },
+    "runs_selecting_after_30": {
+      "cnn": 0,
+      "dropout": 1
+    },
+    "max_gain_pp": {
+      "cnn": 0.0,
+      "dropout": 0.05773164251927643
+    },
+    "mean_gain_pp": {
+      "cnn": 0.0,
+      "dropout": 0.01924388083975881
+    },
+    "mean_gap_pp_50": {
+      "cnn": 8.46021671055295,
+      "dropout": 6.921557696217
+    }
+  },
+  "learning_rate": {
+    "rates": [
+      0.0003,
+      0.001,
+      0.003
+    ],
+    "mean_val_macro_f1": {
+      "0.0003": {
+        "cnn": 0.9161715006790369,
+        "dropout": 0.915506190719311
+      },
+      "0.001": {
+        "cnn": 0.9196656333053945,
+        "dropout": 0.9212247735744125
+      },
+      "0.003": {
+        "cnn": 0.9162108700384408,
+        "dropout": 0.9204192607731955
+      }
+    },
+    "best_rate": {
+      "cnn": 0.001,
+      "dropout": 0.001
+    },
+    "base_rate_shortfall_pp": {
+      "cnn": 0.0,
+      "dropout": 0.0
+    },
+    "base_rate_adequate": {
+      "cnn": true,
+      "dropout": true
+    },
+    "mean_delta_pp": {
+      "0.0003": -0.06653099597259866,
+      "0.001": 0.15591402690178593,
+      "0.003": 0.4208390734754726
+    },
+    "clear_dropout_effect": {
+      "0.0003": false,
+      "0.001": false,
+      "0.003": true
+    }
+  },
+  "pilot": {
+    "scope": "Archived pilot files re-analysed with the v2 rules; no new test evaluation.",
+    "pilot_epochs": 12,
+    "selected_epochs": {
+      "cnn": [
+        12,
+        12,
+        12
+      ],
+      "dropout": [
+        9,
+        12,
+        12
+      ]
+    },
+    "selected_in_last_3_epochs": {
+      "cnn": 3,
+      "dropout": 2
+    },
+    "v2_budget_flag_fires_for": [
+      "cnn",
+      "dropout"
+    ],
+    "mean_delta_pp_interval": [
+      -0.46126612547140383,
+      0.022817393291967657
+    ],
+    "fraction_mean_delta_positive": 0.0376,
+    "mcnemar_exact_p": {
+      "11": 0.08350278036809493,
+      "22": 0.9617223711296434,
+      "33": 0.33311663894646987
+    }
+  }
+}

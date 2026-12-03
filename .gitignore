@@ -16,3 +16,8 @@ __pycache__/
 /tools/tectonic.tar.gz
 /tools/tectonic_release.json
 /tools/latex-smoke/
+
+# Previous (12-epoch) version: only its README and results are part of the final study
+/pilot/*
+!/pilot/README.md
+!/pilot/results/

@@ -1,0 +1,372 @@
+cnn seed=11 epoch= 1 train_loss=0.7455 val_loss=0.4762 val_f1=0.82962 gap=-0.28pp
+cnn seed=11 epoch= 2 train_loss=0.4391 val_loss=0.3984 val_f1=0.85737 gap=+0.17pp
+cnn seed=11 epoch= 3 train_loss=0.3848 val_loss=0.3704 val_f1=0.87391 gap=-0.43pp
+cnn seed=11 epoch= 4 train_loss=0.3534 val_loss=0.3375 val_f1=0.88156 gap=-0.27pp
+cnn seed=11 epoch= 5 train_loss=0.3313 val_loss=0.3298 val_f1=0.87830 gap=+0.18pp
+cnn seed=11 epoch= 6 train_loss=0.3181 val_loss=0.3079 val_f1=0.89200 gap=+0.23pp
+cnn seed=11 epoch= 7 train_loss=0.3026 val_loss=0.3076 val_f1=0.89068 gap=+0.28pp
+cnn seed=11 epoch= 8 train_loss=0.2887 val_loss=0.2960 val_f1=0.88924 gap=+0.64pp
+cnn seed=11 epoch= 9 train_loss=0.2823 val_loss=0.2811 val_f1=0.90168 gap=+0.39pp
+cnn seed=11 epoch=10 train_loss=0.2713 val_loss=0.2845 val_f1=0.89846 gap=+0.63pp
+cnn seed=11 epoch=11 train_loss=0.2662 val_loss=0.2849 val_f1=0.90023 gap=+0.42pp
+cnn seed=11 epoch=12 train_loss=0.2555 val_loss=0.2633 val_f1=0.90635 gap=+0.81pp
+cnn seed=11 epoch=13 train_loss=0.2509 val_loss=0.2726 val_f1=0.90077 gap=+1.01pp
+cnn seed=11 epoch=14 train_loss=0.2437 val_loss=0.2738 val_f1=0.89946 gap=+1.06pp
+cnn seed=11 epoch=15 train_loss=0.2357 val_loss=0.2658 val_f1=0.90544 gap=+0.83pp
+cnn seed=11 epoch=16 train_loss=0.2307 val_loss=0.2558 val_f1=0.90915 gap=+1.10pp
+cnn seed=11 epoch=17 train_loss=0.2234 val_loss=0.2592 val_f1=0.90654 gap=+1.45pp
+cnn seed=11 epoch=18 train_loss=0.2189 val_loss=0.2604 val_f1=0.90645 gap=+1.55pp
+cnn seed=11 epoch=19 train_loss=0.2130 val_loss=0.2478 val_f1=0.91086 gap=+1.72pp
+cnn seed=11 epoch=20 train_loss=0.2099 val_loss=0.2663 val_f1=0.90404 gap=+1.46pp
+cnn seed=11 epoch=21 train_loss=0.2030 val_loss=0.2435 val_f1=0.91329 gap=+1.99pp
+cnn seed=11 epoch=22 train_loss=0.1980 val_loss=0.2525 val_f1=0.90922 gap=+1.78pp
+cnn seed=11 epoch=23 train_loss=0.1941 val_loss=0.2474 val_f1=0.91119 gap=+2.14pp
+cnn seed=11 epoch=24 train_loss=0.1888 val_loss=0.2495 val_f1=0.90914 gap=+2.21pp
+cnn seed=11 epoch=25 train_loss=0.1835 val_loss=0.2411 val_f1=0.91368 gap=+2.31pp
+cnn seed=11 epoch=26 train_loss=0.1793 val_loss=0.2390 val_f1=0.91415 gap=+2.58pp
+cnn seed=11 epoch=27 train_loss=0.1772 val_loss=0.2627 val_f1=0.90188 gap=+2.82pp
+cnn seed=11 epoch=28 train_loss=0.1714 val_loss=0.2525 val_f1=0.90947 gap=+2.36pp
+cnn seed=11 epoch=29 train_loss=0.1681 val_loss=0.2389 val_f1=0.91390 gap=+2.84pp
+cnn seed=11 epoch=30 train_loss=0.1634 val_loss=0.2444 val_f1=0.91378 gap=+2.85pp
+[lr_0.0003] finished cnn seed 11
+cnn seed=22 epoch= 1 train_loss=0.7172 val_loss=0.4665 val_f1=0.83361 gap=-0.01pp
+cnn seed=22 epoch= 2 train_loss=0.4309 val_loss=0.4090 val_f1=0.85306 gap=+0.37pp
+cnn seed=22 epoch= 3 train_loss=0.3831 val_loss=0.3706 val_f1=0.86120 gap=+0.11pp
+cnn seed=22 epoch= 4 train_loss=0.3550 val_loss=0.3371 val_f1=0.88128 gap=-0.08pp
+cnn seed=22 epoch= 5 train_loss=0.3347 val_loss=0.3347 val_f1=0.87832 gap=+0.30pp
+cnn seed=22 epoch= 6 train_loss=0.3189 val_loss=0.3171 val_f1=0.88915 gap=-0.02pp
+cnn seed=22 epoch= 7 train_loss=0.3074 val_loss=0.3070 val_f1=0.89046 gap=+0.53pp
+cnn seed=22 epoch= 8 train_loss=0.2948 val_loss=0.3217 val_f1=0.88209 gap=+0.54pp
+cnn seed=22 epoch= 9 train_loss=0.2853 val_loss=0.2840 val_f1=0.90005 gap=+0.53pp
+cnn seed=22 epoch=10 train_loss=0.2747 val_loss=0.3131 val_f1=0.88481 gap=+0.94pp
+cnn seed=22 epoch=11 train_loss=0.2646 val_loss=0.2835 val_f1=0.89693 gap=+0.58pp
+cnn seed=22 epoch=12 train_loss=0.2572 val_loss=0.2708 val_f1=0.90196 gap=+1.07pp
+cnn seed=22 epoch=13 train_loss=0.2496 val_loss=0.2683 val_f1=0.90118 gap=+0.93pp
+cnn seed=22 epoch=14 train_loss=0.2431 val_loss=0.2598 val_f1=0.90595 gap=+0.99pp
+cnn seed=22 epoch=15 train_loss=0.2385 val_loss=0.2747 val_f1=0.89658 gap=+1.17pp
+cnn seed=22 epoch=16 train_loss=0.2307 val_loss=0.2537 val_f1=0.90956 gap=+1.08pp
+cnn seed=22 epoch=17 train_loss=0.2264 val_loss=0.2446 val_f1=0.91341 gap=+1.28pp
+cnn seed=22 epoch=18 train_loss=0.2196 val_loss=0.2481 val_f1=0.91031 gap=+1.21pp
+cnn seed=22 epoch=19 train_loss=0.2143 val_loss=0.2570 val_f1=0.90448 gap=+1.82pp
+cnn seed=22 epoch=20 train_loss=0.2080 val_loss=0.2509 val_f1=0.90923 gap=+1.70pp
+cnn seed=22 epoch=21 train_loss=0.2063 val_loss=0.2575 val_f1=0.90359 gap=+1.86pp
+cnn seed=22 epoch=22 train_loss=0.1997 val_loss=0.2388 val_f1=0.91167 gap=+2.10pp
+cnn seed=22 epoch=23 train_loss=0.1959 val_loss=0.2398 val_f1=0.91248 gap=+1.91pp
+cnn seed=22 epoch=24 train_loss=0.1918 val_loss=0.2365 val_f1=0.91350 gap=+2.11pp
+cnn seed=22 epoch=25 train_loss=0.1867 val_loss=0.2391 val_f1=0.91339 gap=+2.17pp
+cnn seed=22 epoch=26 train_loss=0.1837 val_loss=0.2457 val_f1=0.91001 gap=+2.18pp
+cnn seed=22 epoch=27 train_loss=0.1812 val_loss=0.2433 val_f1=0.91233 gap=+2.24pp
+cnn seed=22 epoch=28 train_loss=0.1754 val_loss=0.2412 val_f1=0.91413 gap=+2.42pp
+cnn seed=22 epoch=29 train_loss=0.1726 val_loss=0.2342 val_f1=0.91299 gap=+2.68pp
+cnn seed=22 epoch=30 train_loss=0.1688 val_loss=0.2298 val_f1=0.91851 gap=+2.48pp
+[lr_0.0003] finished cnn seed 22
+cnn seed=33 epoch= 1 train_loss=0.7706 val_loss=0.5063 val_f1=0.81916 gap=-0.06pp
+cnn seed=33 epoch= 2 train_loss=0.4708 val_loss=0.4305 val_f1=0.84412 gap=-0.25pp
+cnn seed=33 epoch= 3 train_loss=0.4111 val_loss=0.3953 val_f1=0.86367 gap=-0.52pp
+cnn seed=33 epoch= 4 train_loss=0.3760 val_loss=0.3716 val_f1=0.86073 gap=-0.00pp
+cnn seed=33 epoch= 5 train_loss=0.3527 val_loss=0.3528 val_f1=0.87283 gap=+0.36pp
+cnn seed=33 epoch= 6 train_loss=0.3370 val_loss=0.3421 val_f1=0.87833 gap=-0.14pp
+cnn seed=33 epoch= 7 train_loss=0.3212 val_loss=0.3248 val_f1=0.88346 gap=+0.16pp
+cnn seed=33 epoch= 8 train_loss=0.3087 val_loss=0.3102 val_f1=0.89085 gap=+0.07pp
+cnn seed=33 epoch= 9 train_loss=0.2947 val_loss=0.2978 val_f1=0.89275 gap=+0.22pp
+cnn seed=33 epoch=10 train_loss=0.2838 val_loss=0.2955 val_f1=0.89782 gap=+0.30pp
+cnn seed=33 epoch=11 train_loss=0.2777 val_loss=0.2913 val_f1=0.89698 gap=+0.47pp
+cnn seed=33 epoch=12 train_loss=0.2679 val_loss=0.2797 val_f1=0.90124 gap=+0.77pp
+cnn seed=33 epoch=13 train_loss=0.2635 val_loss=0.2786 val_f1=0.90215 gap=+0.47pp
+cnn seed=33 epoch=14 train_loss=0.2530 val_loss=0.2744 val_f1=0.90395 gap=+0.55pp
+cnn seed=33 epoch=15 train_loss=0.2472 val_loss=0.2824 val_f1=0.89529 gap=+1.29pp
+cnn seed=33 epoch=16 train_loss=0.2426 val_loss=0.2636 val_f1=0.90398 gap=+1.17pp
+cnn seed=33 epoch=17 train_loss=0.2340 val_loss=0.2692 val_f1=0.90492 gap=+1.07pp
+cnn seed=33 epoch=18 train_loss=0.2299 val_loss=0.2675 val_f1=0.90247 gap=+1.27pp
+cnn seed=33 epoch=19 train_loss=0.2226 val_loss=0.2703 val_f1=0.90255 gap=+0.99pp
+cnn seed=33 epoch=20 train_loss=0.2173 val_loss=0.2623 val_f1=0.90697 gap=+1.23pp
+cnn seed=33 epoch=21 train_loss=0.2127 val_loss=0.2562 val_f1=0.90818 gap=+1.69pp
+cnn seed=33 epoch=22 train_loss=0.2091 val_loss=0.2470 val_f1=0.91207 gap=+1.63pp
+cnn seed=33 epoch=23 train_loss=0.2027 val_loss=0.2607 val_f1=0.90500 gap=+1.85pp
+cnn seed=33 epoch=24 train_loss=0.1989 val_loss=0.2510 val_f1=0.91215 gap=+1.73pp
+cnn seed=33 epoch=25 train_loss=0.1952 val_loss=0.2453 val_f1=0.91200 gap=+2.15pp
+cnn seed=33 epoch=26 train_loss=0.1906 val_loss=0.2441 val_f1=0.91335 gap=+2.08pp
+cnn seed=33 epoch=27 train_loss=0.1864 val_loss=0.2437 val_f1=0.91120 gap=+2.42pp
+cnn seed=33 epoch=28 train_loss=0.1824 val_loss=0.2456 val_f1=0.91286 gap=+2.30pp
+cnn seed=33 epoch=29 train_loss=0.1787 val_loss=0.2386 val_f1=0.91585 gap=+2.45pp
+cnn seed=33 epoch=30 train_loss=0.1764 val_loss=0.2429 val_f1=0.91276 gap=+2.66pp
+[lr_0.0003] finished cnn seed 33
+dropout seed=11 epoch= 1 train_loss=0.8666 val_loss=0.4910 val_f1=0.82300 gap=+0.15pp
+dropout seed=11 epoch= 2 train_loss=0.5105 val_loss=0.4094 val_f1=0.84440 gap=-0.23pp
+dropout seed=11 epoch= 3 train_loss=0.4406 val_loss=0.3652 val_f1=0.86873 gap=+0.03pp
+dropout seed=11 epoch= 4 train_loss=0.3974 val_loss=0.3396 val_f1=0.87871 gap=-0.26pp
+dropout seed=11 epoch= 5 train_loss=0.3723 val_loss=0.3154 val_f1=0.88808 gap=-0.24pp
+dropout seed=11 epoch= 6 train_loss=0.3537 val_loss=0.3038 val_f1=0.89039 gap=+0.21pp
+dropout seed=11 epoch= 7 train_loss=0.3344 val_loss=0.2937 val_f1=0.89287 gap=+0.39pp
+dropout seed=11 epoch= 8 train_loss=0.3221 val_loss=0.2893 val_f1=0.89233 gap=+0.14pp
+dropout seed=11 epoch= 9 train_loss=0.3102 val_loss=0.2740 val_f1=0.90044 gap=+0.47pp
+dropout seed=11 epoch=10 train_loss=0.3010 val_loss=0.2789 val_f1=0.89618 gap=+0.65pp
+dropout seed=11 epoch=11 train_loss=0.2924 val_loss=0.2683 val_f1=0.90167 gap=+0.75pp
+dropout seed=11 epoch=12 train_loss=0.2857 val_loss=0.2643 val_f1=0.90235 gap=+0.80pp
+dropout seed=11 epoch=13 train_loss=0.2775 val_loss=0.2621 val_f1=0.90484 gap=+0.85pp
+dropout seed=11 epoch=14 train_loss=0.2696 val_loss=0.2557 val_f1=0.90562 gap=+0.87pp
+dropout seed=11 epoch=15 train_loss=0.2611 val_loss=0.2498 val_f1=0.90762 gap=+1.15pp
+dropout seed=11 epoch=16 train_loss=0.2555 val_loss=0.2488 val_f1=0.90958 gap=+1.12pp
+dropout seed=11 epoch=17 train_loss=0.2518 val_loss=0.2455 val_f1=0.90997 gap=+1.24pp
+dropout seed=11 epoch=18 train_loss=0.2447 val_loss=0.2484 val_f1=0.90789 gap=+1.53pp
+dropout seed=11 epoch=19 train_loss=0.2412 val_loss=0.2380 val_f1=0.91448 gap=+1.36pp
+dropout seed=11 epoch=20 train_loss=0.2359 val_loss=0.2473 val_f1=0.90900 gap=+1.51pp
+dropout seed=11 epoch=21 train_loss=0.2295 val_loss=0.2403 val_f1=0.91141 gap=+1.69pp
+dropout seed=11 epoch=22 train_loss=0.2259 val_loss=0.2389 val_f1=0.91030 gap=+1.85pp
+dropout seed=11 epoch=23 train_loss=0.2229 val_loss=0.2397 val_f1=0.91504 gap=+1.76pp
+dropout seed=11 epoch=24 train_loss=0.2193 val_loss=0.2368 val_f1=0.91256 gap=+2.19pp
+dropout seed=11 epoch=25 train_loss=0.2150 val_loss=0.2400 val_f1=0.91341 gap=+2.23pp
+dropout seed=11 epoch=26 train_loss=0.2088 val_loss=0.2280 val_f1=0.91551 gap=+2.56pp
+dropout seed=11 epoch=27 train_loss=0.2065 val_loss=0.2266 val_f1=0.91677 gap=+2.43pp
+dropout seed=11 epoch=28 train_loss=0.2004 val_loss=0.2360 val_f1=0.91142 gap=+2.47pp
+dropout seed=11 epoch=29 train_loss=0.1976 val_loss=0.2295 val_f1=0.91642 gap=+2.83pp
+dropout seed=11 epoch=30 train_loss=0.1961 val_loss=0.2347 val_f1=0.91406 gap=+2.64pp
+[lr_0.0003] finished dropout seed 11
+dropout seed=22 epoch= 1 train_loss=0.8313 val_loss=0.4744 val_f1=0.83045 gap=-0.29pp
+dropout seed=22 epoch= 2 train_loss=0.4986 val_loss=0.4064 val_f1=0.85444 gap=+0.15pp
+dropout seed=22 epoch= 3 train_loss=0.4332 val_loss=0.3734 val_f1=0.86888 gap=-0.17pp
+dropout seed=22 epoch= 4 train_loss=0.3990 val_loss=0.3389 val_f1=0.87947 gap=-0.33pp
+dropout seed=22 epoch= 5 train_loss=0.3779 val_loss=0.3266 val_f1=0.88029 gap=+0.08pp
+dropout seed=22 epoch= 6 train_loss=0.3542 val_loss=0.3143 val_f1=0.88412 gap=+0.39pp
+dropout seed=22 epoch= 7 train_loss=0.3395 val_loss=0.3099 val_f1=0.88921 gap=+0.31pp
+dropout seed=22 epoch= 8 train_loss=0.3282 val_loss=0.2957 val_f1=0.89185 gap=+0.45pp
+dropout seed=22 epoch= 9 train_loss=0.3178 val_loss=0.2828 val_f1=0.89530 gap=+0.67pp
+dropout seed=22 epoch=10 train_loss=0.3068 val_loss=0.2935 val_f1=0.89066 gap=+0.49pp
+dropout seed=22 epoch=11 train_loss=0.3000 val_loss=0.2684 val_f1=0.90244 gap=+0.52pp
+dropout seed=22 epoch=12 train_loss=0.2903 val_loss=0.2679 val_f1=0.89878 gap=+1.16pp
+dropout seed=22 epoch=13 train_loss=0.2854 val_loss=0.2637 val_f1=0.90147 gap=+1.10pp
+dropout seed=22 epoch=14 train_loss=0.2793 val_loss=0.2555 val_f1=0.90374 gap=+1.06pp
+dropout seed=22 epoch=15 train_loss=0.2720 val_loss=0.2552 val_f1=0.90532 gap=+0.81pp
+dropout seed=22 epoch=16 train_loss=0.2656 val_loss=0.2532 val_f1=0.90562 gap=+1.47pp
+dropout seed=22 epoch=17 train_loss=0.2599 val_loss=0.2473 val_f1=0.90721 gap=+1.17pp
+dropout seed=22 epoch=18 train_loss=0.2530 val_loss=0.2441 val_f1=0.91064 gap=+1.19pp
+dropout seed=22 epoch=19 train_loss=0.2482 val_loss=0.2408 val_f1=0.91038 gap=+1.43pp
+dropout seed=22 epoch=20 train_loss=0.2449 val_loss=0.2383 val_f1=0.91309 gap=+1.18pp
+dropout seed=22 epoch=21 train_loss=0.2388 val_loss=0.2386 val_f1=0.91177 gap=+1.46pp
+dropout seed=22 epoch=22 train_loss=0.2337 val_loss=0.2351 val_f1=0.91399 gap=+1.55pp
+dropout seed=22 epoch=23 train_loss=0.2337 val_loss=0.2806 val_f1=0.89255 gap=+1.40pp
+dropout seed=22 epoch=24 train_loss=0.2273 val_loss=0.2370 val_f1=0.91149 gap=+1.89pp
+dropout seed=22 epoch=25 train_loss=0.2234 val_loss=0.2342 val_f1=0.91310 gap=+1.80pp
+dropout seed=22 epoch=26 train_loss=0.2194 val_loss=0.2338 val_f1=0.91352 gap=+2.28pp
+dropout seed=22 epoch=27 train_loss=0.2166 val_loss=0.2293 val_f1=0.91610 gap=+1.94pp
+dropout seed=22 epoch=28 train_loss=0.2147 val_loss=0.2305 val_f1=0.91653 gap=+2.19pp
+dropout seed=22 epoch=29 train_loss=0.2097 val_loss=0.2260 val_f1=0.91572 gap=+2.47pp
+dropout seed=22 epoch=30 train_loss=0.2078 val_loss=0.2259 val_f1=0.91578 gap=+2.48pp
+[lr_0.0003] finished dropout seed 22
+dropout seed=33 epoch= 1 train_loss=0.9142 val_loss=0.5408 val_f1=0.79716 gap=+0.30pp
+dropout seed=33 epoch= 2 train_loss=0.5585 val_loss=0.4425 val_f1=0.84304 gap=+0.06pp
+dropout seed=33 epoch= 3 train_loss=0.4877 val_loss=0.4030 val_f1=0.85064 gap=+0.10pp
+dropout seed=33 epoch= 4 train_loss=0.4439 val_loss=0.3698 val_f1=0.85996 gap=+0.54pp
+dropout seed=33 epoch= 5 train_loss=0.4154 val_loss=0.3492 val_f1=0.87710 gap=-0.11pp
+dropout seed=33 epoch= 6 train_loss=0.3930 val_loss=0.3373 val_f1=0.87623 gap=+0.06pp
+dropout seed=33 epoch= 7 train_loss=0.3736 val_loss=0.3236 val_f1=0.88285 gap=+0.22pp
+dropout seed=33 epoch= 8 train_loss=0.3609 val_loss=0.3087 val_f1=0.88673 gap=+0.20pp
+dropout seed=33 epoch= 9 train_loss=0.3465 val_loss=0.3042 val_f1=0.88621 gap=+0.15pp
+dropout seed=33 epoch=10 train_loss=0.3347 val_loss=0.2934 val_f1=0.89477 gap=+0.19pp
+dropout seed=33 epoch=11 train_loss=0.3264 val_loss=0.2876 val_f1=0.89574 gap=+0.17pp
+dropout seed=33 epoch=12 train_loss=0.3158 val_loss=0.2852 val_f1=0.89296 gap=+0.30pp
+dropout seed=33 epoch=13 train_loss=0.3075 val_loss=0.2761 val_f1=0.89780 gap=+0.37pp
+dropout seed=33 epoch=14 train_loss=0.3001 val_loss=0.2727 val_f1=0.89968 gap=+0.60pp
+dropout seed=33 epoch=15 train_loss=0.2961 val_loss=0.2724 val_f1=0.89790 gap=+0.91pp
+dropout seed=33 epoch=16 train_loss=0.2866 val_loss=0.2653 val_f1=0.90142 gap=+0.78pp
+dropout seed=33 epoch=17 train_loss=0.2798 val_loss=0.2617 val_f1=0.90319 gap=+1.14pp
+dropout seed=33 epoch=18 train_loss=0.2761 val_loss=0.2549 val_f1=0.90677 gap=+0.98pp
+dropout seed=33 epoch=19 train_loss=0.2706 val_loss=0.2559 val_f1=0.90651 gap=+1.04pp
+dropout seed=33 epoch=20 train_loss=0.2665 val_loss=0.2524 val_f1=0.90799 gap=+1.18pp
+dropout seed=33 epoch=21 train_loss=0.2609 val_loss=0.2536 val_f1=0.90645 gap=+1.30pp
+dropout seed=33 epoch=22 train_loss=0.2566 val_loss=0.2518 val_f1=0.90738 gap=+1.21pp
+dropout seed=33 epoch=23 train_loss=0.2540 val_loss=0.2604 val_f1=0.90317 gap=+1.37pp
+dropout seed=33 epoch=24 train_loss=0.2492 val_loss=0.2498 val_f1=0.90868 gap=+1.57pp
+dropout seed=33 epoch=25 train_loss=0.2444 val_loss=0.2461 val_f1=0.91203 gap=+1.57pp
+dropout seed=33 epoch=26 train_loss=0.2382 val_loss=0.2468 val_f1=0.91181 gap=+1.62pp
+dropout seed=33 epoch=27 train_loss=0.2377 val_loss=0.2439 val_f1=0.91321 gap=+1.61pp
+dropout seed=33 epoch=28 train_loss=0.2349 val_loss=0.2439 val_f1=0.91081 gap=+1.80pp
+dropout seed=33 epoch=29 train_loss=0.2304 val_loss=0.2405 val_f1=0.91254 gap=+1.87pp
+dropout seed=33 epoch=30 train_loss=0.2245 val_loss=0.2366 val_f1=0.91190 gap=+2.19pp
+[lr_0.0003] finished dropout seed 33
+cnn seed=11 epoch= 1 train_loss=0.4784 val_loss=0.3527 val_f1=0.86751 gap=+0.36pp
+cnn seed=11 epoch= 2 train_loss=0.2989 val_loss=0.2705 val_f1=0.90517 gap=+0.86pp
+cnn seed=11 epoch= 3 train_loss=0.2520 val_loss=0.2692 val_f1=0.89923 gap=+1.54pp
+cnn seed=11 epoch= 4 train_loss=0.2239 val_loss=0.2270 val_f1=0.91754 gap=+2.14pp
+cnn seed=11 epoch= 5 train_loss=0.1977 val_loss=0.2346 val_f1=0.91584 gap=+2.32pp
+cnn seed=11 epoch= 6 train_loss=0.1812 val_loss=0.2421 val_f1=0.91230 gap=+2.92pp
+cnn seed=11 epoch= 7 train_loss=0.1627 val_loss=0.2363 val_f1=0.91712 gap=+3.34pp
+cnn seed=11 epoch= 8 train_loss=0.1464 val_loss=0.2559 val_f1=0.91314 gap=+3.70pp
+cnn seed=11 epoch= 9 train_loss=0.1352 val_loss=0.2568 val_f1=0.91325 gap=+4.52pp
+cnn seed=11 epoch=10 train_loss=0.1215 val_loss=0.2799 val_f1=0.91675 gap=+4.13pp
+cnn seed=11 epoch=11 train_loss=0.1136 val_loss=0.2846 val_f1=0.91493 gap=+5.30pp
+cnn seed=11 epoch=12 train_loss=0.0997 val_loss=0.2816 val_f1=0.91598 gap=+6.00pp
+cnn seed=11 epoch=13 train_loss=0.0897 val_loss=0.3086 val_f1=0.91254 gap=+6.09pp
+cnn seed=11 epoch=14 train_loss=0.0813 val_loss=0.3402 val_f1=0.90780 gap=+6.11pp
+cnn seed=11 epoch=15 train_loss=0.0755 val_loss=0.3584 val_f1=0.91177 gap=+6.01pp
+cnn seed=11 epoch=16 train_loss=0.0700 val_loss=0.3694 val_f1=0.91253 gap=+6.77pp
+cnn seed=11 epoch=17 train_loss=0.0625 val_loss=0.3813 val_f1=0.91262 gap=+6.71pp
+cnn seed=11 epoch=18 train_loss=0.0576 val_loss=0.4276 val_f1=0.91322 gap=+7.16pp
+cnn seed=11 epoch=19 train_loss=0.0524 val_loss=0.4472 val_f1=0.91168 gap=+7.48pp
+cnn seed=11 epoch=20 train_loss=0.0576 val_loss=0.4593 val_f1=0.90809 gap=+7.23pp
+cnn seed=11 epoch=21 train_loss=0.0489 val_loss=0.5027 val_f1=0.91256 gap=+7.11pp
+cnn seed=11 epoch=22 train_loss=0.0530 val_loss=0.4708 val_f1=0.90900 gap=+7.62pp
+cnn seed=11 epoch=23 train_loss=0.0395 val_loss=0.4890 val_f1=0.90964 gap=+8.04pp
+cnn seed=11 epoch=24 train_loss=0.0376 val_loss=0.5360 val_f1=0.91384 gap=+7.55pp
+cnn seed=11 epoch=25 train_loss=0.0433 val_loss=0.5423 val_f1=0.90970 gap=+7.76pp
+cnn seed=11 epoch=26 train_loss=0.0466 val_loss=0.5635 val_f1=0.90991 gap=+7.02pp
+cnn seed=11 epoch=27 train_loss=0.0370 val_loss=0.5988 val_f1=0.90821 gap=+7.93pp
+cnn seed=11 epoch=28 train_loss=0.0380 val_loss=0.5946 val_f1=0.90821 gap=+7.68pp
+cnn seed=11 epoch=29 train_loss=0.0367 val_loss=0.6002 val_f1=0.91036 gap=+7.87pp
+cnn seed=11 epoch=30 train_loss=0.0308 val_loss=0.6237 val_f1=0.91064 gap=+8.03pp
+[lr_0.003] finished cnn seed 11
+cnn seed=22 epoch= 1 train_loss=0.4663 val_loss=0.3303 val_f1=0.88211 gap=-0.25pp
+cnn seed=22 epoch= 2 train_loss=0.2992 val_loss=0.2957 val_f1=0.89198 gap=+1.02pp
+cnn seed=22 epoch= 3 train_loss=0.2540 val_loss=0.2725 val_f1=0.90214 gap=+1.35pp
+cnn seed=22 epoch= 4 train_loss=0.2279 val_loss=0.2470 val_f1=0.90780 gap=+2.06pp
+cnn seed=22 epoch= 5 train_loss=0.2036 val_loss=0.2526 val_f1=0.91008 gap=+2.27pp
+cnn seed=22 epoch= 6 train_loss=0.1867 val_loss=0.2614 val_f1=0.90753 gap=+2.65pp
+cnn seed=22 epoch= 7 train_loss=0.1682 val_loss=0.2485 val_f1=0.91043 gap=+3.61pp
+cnn seed=22 epoch= 8 train_loss=0.1503 val_loss=0.2604 val_f1=0.91233 gap=+3.55pp
+cnn seed=22 epoch= 9 train_loss=0.1363 val_loss=0.2618 val_f1=0.91377 gap=+4.45pp
+cnn seed=22 epoch=10 train_loss=0.1242 val_loss=0.3084 val_f1=0.90218 gap=+4.09pp
+cnn seed=22 epoch=11 train_loss=0.1103 val_loss=0.3016 val_f1=0.90796 gap=+5.36pp
+cnn seed=22 epoch=12 train_loss=0.1002 val_loss=0.3068 val_f1=0.91403 gap=+5.68pp
+cnn seed=22 epoch=13 train_loss=0.0926 val_loss=0.3129 val_f1=0.91455 gap=+6.23pp
+cnn seed=22 epoch=14 train_loss=0.0832 val_loss=0.3289 val_f1=0.91593 gap=+6.56pp
+cnn seed=22 epoch=15 train_loss=0.0754 val_loss=0.3669 val_f1=0.91064 gap=+6.52pp
+cnn seed=22 epoch=16 train_loss=0.0709 val_loss=0.3780 val_f1=0.91175 gap=+7.09pp
+cnn seed=22 epoch=17 train_loss=0.0601 val_loss=0.4116 val_f1=0.90834 gap=+6.92pp
+cnn seed=22 epoch=18 train_loss=0.0592 val_loss=0.4394 val_f1=0.90760 gap=+7.01pp
+cnn seed=22 epoch=19 train_loss=0.0544 val_loss=0.4653 val_f1=0.90837 gap=+7.48pp
+cnn seed=22 epoch=20 train_loss=0.0530 val_loss=0.4808 val_f1=0.90948 gap=+7.52pp
+cnn seed=22 epoch=21 train_loss=0.0442 val_loss=0.5262 val_f1=0.90977 gap=+7.69pp
+cnn seed=22 epoch=22 train_loss=0.0502 val_loss=0.5068 val_f1=0.91009 gap=+7.57pp
+cnn seed=22 epoch=23 train_loss=0.0394 val_loss=0.5577 val_f1=0.90401 gap=+7.74pp
+cnn seed=22 epoch=24 train_loss=0.0351 val_loss=0.5567 val_f1=0.90644 gap=+8.02pp
+cnn seed=22 epoch=25 train_loss=0.0400 val_loss=0.5837 val_f1=0.90883 gap=+8.23pp
+cnn seed=22 epoch=26 train_loss=0.0361 val_loss=0.6018 val_f1=0.91282 gap=+7.85pp
+cnn seed=22 epoch=27 train_loss=0.0327 val_loss=0.6097 val_f1=0.91254 gap=+7.89pp
+cnn seed=22 epoch=28 train_loss=0.0371 val_loss=0.6327 val_f1=0.90811 gap=+7.96pp
+cnn seed=22 epoch=29 train_loss=0.0332 val_loss=0.6325 val_f1=0.90985 gap=+8.11pp
+cnn seed=22 epoch=30 train_loss=0.0349 val_loss=0.6811 val_f1=0.90905 gap=+8.37pp
+[lr_0.003] finished cnn seed 22
+cnn seed=33 epoch= 1 train_loss=0.4926 val_loss=0.3455 val_f1=0.87252 gap=+0.44pp
+cnn seed=33 epoch= 2 train_loss=0.3028 val_loss=0.3000 val_f1=0.88770 gap=+0.80pp
+cnn seed=33 epoch= 3 train_loss=0.2530 val_loss=0.2848 val_f1=0.89838 gap=+1.25pp
+cnn seed=33 epoch= 4 train_loss=0.2208 val_loss=0.2826 val_f1=0.88961 gap=+1.99pp
+cnn seed=33 epoch= 5 train_loss=0.2006 val_loss=0.2502 val_f1=0.90871 gap=+2.60pp
+cnn seed=33 epoch= 6 train_loss=0.1859 val_loss=0.2540 val_f1=0.91084 gap=+2.51pp
+cnn seed=33 epoch= 7 train_loss=0.1671 val_loss=0.2533 val_f1=0.91193 gap=+3.23pp
+cnn seed=33 epoch= 8 train_loss=0.1524 val_loss=0.2608 val_f1=0.91276 gap=+3.55pp
+cnn seed=33 epoch= 9 train_loss=0.1384 val_loss=0.2559 val_f1=0.91218 gap=+4.30pp
+cnn seed=33 epoch=10 train_loss=0.1216 val_loss=0.2676 val_f1=0.91419 gap=+4.54pp
+cnn seed=33 epoch=11 train_loss=0.1168 val_loss=0.2786 val_f1=0.91251 gap=+5.04pp
+cnn seed=33 epoch=12 train_loss=0.1014 val_loss=0.2920 val_f1=0.91512 gap=+5.67pp
+cnn seed=33 epoch=13 train_loss=0.0973 val_loss=0.3101 val_f1=0.91516 gap=+5.71pp
+cnn seed=33 epoch=14 train_loss=0.0848 val_loss=0.3142 val_f1=0.91319 gap=+6.53pp
+cnn seed=33 epoch=15 train_loss=0.0749 val_loss=0.3587 val_f1=0.90869 gap=+6.52pp
+cnn seed=33 epoch=16 train_loss=0.0800 val_loss=0.3719 val_f1=0.91074 gap=+6.43pp
+cnn seed=33 epoch=17 train_loss=0.0668 val_loss=0.3775 val_f1=0.91063 gap=+6.95pp
+cnn seed=33 epoch=18 train_loss=0.0606 val_loss=0.4202 val_f1=0.91037 gap=+7.31pp
+cnn seed=33 epoch=19 train_loss=0.0610 val_loss=0.4218 val_f1=0.90837 gap=+6.67pp
+cnn seed=33 epoch=20 train_loss=0.0475 val_loss=0.4183 val_f1=0.91331 gap=+7.46pp
+cnn seed=33 epoch=21 train_loss=0.0489 val_loss=0.4460 val_f1=0.91157 gap=+7.69pp
+cnn seed=33 epoch=22 train_loss=0.0569 val_loss=0.4846 val_f1=0.90461 gap=+7.52pp
+cnn seed=33 epoch=23 train_loss=0.0446 val_loss=0.5143 val_f1=0.90959 gap=+7.62pp
+cnn seed=33 epoch=24 train_loss=0.0405 val_loss=0.5502 val_f1=0.91030 gap=+7.18pp
+cnn seed=33 epoch=25 train_loss=0.0431 val_loss=0.5586 val_f1=0.90924 gap=+7.73pp
+cnn seed=33 epoch=26 train_loss=0.0382 val_loss=0.5518 val_f1=0.91049 gap=+7.54pp
+cnn seed=33 epoch=27 train_loss=0.0342 val_loss=0.5498 val_f1=0.91456 gap=+7.46pp
+cnn seed=33 epoch=28 train_loss=0.0387 val_loss=0.5921 val_f1=0.91082 gap=+8.05pp
+cnn seed=33 epoch=29 train_loss=0.0401 val_loss=0.5913 val_f1=0.90894 gap=+7.76pp
+cnn seed=33 epoch=30 train_loss=0.0401 val_loss=0.6133 val_f1=0.90577 gap=+8.15pp
+[lr_0.003] finished cnn seed 33
+dropout seed=11 epoch= 1 train_loss=0.5661 val_loss=0.3416 val_f1=0.87797 gap=+0.28pp
+dropout seed=11 epoch= 2 train_loss=0.3692 val_loss=0.2858 val_f1=0.89487 gap=+0.62pp
+dropout seed=11 epoch= 3 train_loss=0.3186 val_loss=0.2629 val_f1=0.90346 gap=+1.00pp
+dropout seed=11 epoch= 4 train_loss=0.2889 val_loss=0.2592 val_f1=0.90603 gap=+1.15pp
+dropout seed=11 epoch= 5 train_loss=0.2659 val_loss=0.2439 val_f1=0.90685 gap=+1.51pp
+dropout seed=11 epoch= 6 train_loss=0.2497 val_loss=0.2441 val_f1=0.90753 gap=+2.25pp
+dropout seed=11 epoch= 7 train_loss=0.2345 val_loss=0.2445 val_f1=0.91228 gap=+2.22pp
+dropout seed=11 epoch= 8 train_loss=0.2238 val_loss=0.2527 val_f1=0.90952 gap=+2.04pp
+dropout seed=11 epoch= 9 train_loss=0.2125 val_loss=0.2378 val_f1=0.91730 gap=+2.83pp
+dropout seed=11 epoch=10 train_loss=0.2014 val_loss=0.2478 val_f1=0.91810 gap=+2.48pp
+dropout seed=11 epoch=11 train_loss=0.1959 val_loss=0.2370 val_f1=0.91637 gap=+3.15pp
+dropout seed=11 epoch=12 train_loss=0.1893 val_loss=0.2358 val_f1=0.91694 gap=+3.67pp
+dropout seed=11 epoch=13 train_loss=0.1814 val_loss=0.2452 val_f1=0.91886 gap=+3.70pp
+dropout seed=11 epoch=14 train_loss=0.1743 val_loss=0.2546 val_f1=0.91547 gap=+4.24pp
+dropout seed=11 epoch=15 train_loss=0.1677 val_loss=0.2590 val_f1=0.91845 gap=+4.37pp
+dropout seed=11 epoch=16 train_loss=0.1636 val_loss=0.2716 val_f1=0.91333 gap=+4.71pp
+dropout seed=11 epoch=17 train_loss=0.1583 val_loss=0.2719 val_f1=0.91312 gap=+4.88pp
+dropout seed=11 epoch=18 train_loss=0.1562 val_loss=0.2795 val_f1=0.91448 gap=+5.11pp
+dropout seed=11 epoch=19 train_loss=0.1528 val_loss=0.2823 val_f1=0.91848 gap=+4.94pp
+dropout seed=11 epoch=20 train_loss=0.1492 val_loss=0.2805 val_f1=0.91685 gap=+4.84pp
+dropout seed=11 epoch=21 train_loss=0.1409 val_loss=0.3111 val_f1=0.91373 gap=+4.57pp
+dropout seed=11 epoch=22 train_loss=0.1403 val_loss=0.2875 val_f1=0.91528 gap=+5.49pp
+dropout seed=11 epoch=23 train_loss=0.1352 val_loss=0.3103 val_f1=0.91645 gap=+5.50pp
+dropout seed=11 epoch=24 train_loss=0.1311 val_loss=0.3209 val_f1=0.91877 gap=+5.13pp
+dropout seed=11 epoch=25 train_loss=0.1310 val_loss=0.3373 val_f1=0.91163 gap=+5.77pp
+dropout seed=11 epoch=26 train_loss=0.1316 val_loss=0.3179 val_f1=0.91693 gap=+5.32pp
+dropout seed=11 epoch=27 train_loss=0.1227 val_loss=0.3364 val_f1=0.91058 gap=+5.66pp
+dropout seed=11 epoch=28 train_loss=0.1230 val_loss=0.3473 val_f1=0.91305 gap=+5.93pp
+dropout seed=11 epoch=29 train_loss=0.1232 val_loss=0.3600 val_f1=0.91228 gap=+5.99pp
+dropout seed=11 epoch=30 train_loss=0.1210 val_loss=0.3424 val_f1=0.91363 gap=+6.30pp
+[lr_0.003] finished dropout seed 11
+dropout seed=22 epoch= 1 train_loss=0.5432 val_loss=0.3406 val_f1=0.87401 gap=+0.32pp
+dropout seed=22 epoch= 2 train_loss=0.3563 val_loss=0.2849 val_f1=0.89292 gap=+0.87pp
+dropout seed=22 epoch= 3 train_loss=0.3058 val_loss=0.2591 val_f1=0.90383 gap=+0.97pp
+dropout seed=22 epoch= 4 train_loss=0.2757 val_loss=0.2530 val_f1=0.90688 gap=+1.17pp
+dropout seed=22 epoch= 5 train_loss=0.2558 val_loss=0.2822 val_f1=0.89485 gap=+1.80pp
+dropout seed=22 epoch= 6 train_loss=0.2440 val_loss=0.2451 val_f1=0.90864 gap=+2.16pp
+dropout seed=22 epoch= 7 train_loss=0.2277 val_loss=0.2447 val_f1=0.91296 gap=+2.60pp
+dropout seed=22 epoch= 8 train_loss=0.2159 val_loss=0.2378 val_f1=0.91195 gap=+2.78pp
+dropout seed=22 epoch= 9 train_loss=0.2026 val_loss=0.2475 val_f1=0.91474 gap=+2.92pp
+dropout seed=22 epoch=10 train_loss=0.1950 val_loss=0.2521 val_f1=0.91227 gap=+3.24pp
+dropout seed=22 epoch=11 train_loss=0.1886 val_loss=0.2550 val_f1=0.91516 gap=+3.35pp
+dropout seed=22 epoch=12 train_loss=0.1810 val_loss=0.2494 val_f1=0.91593 gap=+3.81pp
+dropout seed=22 epoch=13 train_loss=0.1721 val_loss=0.2684 val_f1=0.91200 gap=+4.24pp
+dropout seed=22 epoch=14 train_loss=0.1657 val_loss=0.2592 val_f1=0.91452 gap=+4.46pp
+dropout seed=22 epoch=15 train_loss=0.1575 val_loss=0.2789 val_f1=0.91746 gap=+4.33pp
+dropout seed=22 epoch=16 train_loss=0.1539 val_loss=0.2699 val_f1=0.91643 gap=+4.57pp
+dropout seed=22 epoch=17 train_loss=0.1484 val_loss=0.2803 val_f1=0.91229 gap=+5.03pp
+dropout seed=22 epoch=18 train_loss=0.1440 val_loss=0.2794 val_f1=0.91551 gap=+5.34pp
+dropout seed=22 epoch=19 train_loss=0.1392 val_loss=0.3100 val_f1=0.91591 gap=+5.02pp
+dropout seed=22 epoch=20 train_loss=0.1353 val_loss=0.2826 val_f1=0.91693 gap=+5.65pp
+dropout seed=22 epoch=21 train_loss=0.1306 val_loss=0.2949 val_f1=0.92042 gap=+5.38pp
+dropout seed=22 epoch=22 train_loss=0.1304 val_loss=0.3180 val_f1=0.91465 gap=+5.59pp
+dropout seed=22 epoch=23 train_loss=0.1240 val_loss=0.3303 val_f1=0.91067 gap=+5.60pp
+dropout seed=22 epoch=24 train_loss=0.1244 val_loss=0.3082 val_f1=0.91764 gap=+5.62pp
+dropout seed=22 epoch=25 train_loss=0.1185 val_loss=0.3502 val_f1=0.91785 gap=+5.79pp
+dropout seed=22 epoch=26 train_loss=0.1148 val_loss=0.3363 val_f1=0.91750 gap=+5.77pp
+dropout seed=22 epoch=27 train_loss=0.1173 val_loss=0.3333 val_f1=0.91607 gap=+6.03pp
+dropout seed=22 epoch=28 train_loss=0.1099 val_loss=0.3594 val_f1=0.91422 gap=+5.83pp
+dropout seed=22 epoch=29 train_loss=0.1112 val_loss=0.3501 val_f1=0.91383 gap=+6.34pp
+dropout seed=22 epoch=30 train_loss=0.1074 val_loss=0.3681 val_f1=0.91481 gap=+6.51pp
+[lr_0.003] finished dropout seed 22
+dropout seed=33 epoch= 1 train_loss=0.5924 val_loss=0.3560 val_f1=0.86671 gap=+0.09pp
+dropout seed=33 epoch= 2 train_loss=0.3693 val_loss=0.2877 val_f1=0.89359 gap=+0.29pp
+dropout seed=33 epoch= 3 train_loss=0.3187 val_loss=0.2657 val_f1=0.89945 gap=+0.94pp
+dropout seed=33 epoch= 4 train_loss=0.2866 val_loss=0.2474 val_f1=0.90706 gap=+1.27pp
+dropout seed=33 epoch= 5 train_loss=0.2646 val_loss=0.2460 val_f1=0.91023 gap=+1.57pp
+dropout seed=33 epoch= 6 train_loss=0.2498 val_loss=0.2389 val_f1=0.91418 gap=+1.62pp
+dropout seed=33 epoch= 7 train_loss=0.2339 val_loss=0.2642 val_f1=0.90437 gap=+1.92pp
+dropout seed=33 epoch= 8 train_loss=0.2190 val_loss=0.2346 val_f1=0.91515 gap=+2.25pp
+dropout seed=33 epoch= 9 train_loss=0.2110 val_loss=0.2379 val_f1=0.91501 gap=+2.70pp
+dropout seed=33 epoch=10 train_loss=0.1983 val_loss=0.2392 val_f1=0.91289 gap=+3.04pp
+dropout seed=33 epoch=11 train_loss=0.1913 val_loss=0.2319 val_f1=0.91873 gap=+3.40pp
+dropout seed=33 epoch=12 train_loss=0.1874 val_loss=0.2360 val_f1=0.91757 gap=+3.14pp
+dropout seed=33 epoch=13 train_loss=0.1814 val_loss=0.2483 val_f1=0.91943 gap=+3.55pp
+dropout seed=33 epoch=14 train_loss=0.1718 val_loss=0.2434 val_f1=0.91764 gap=+4.01pp
+dropout seed=33 epoch=15 train_loss=0.1623 val_loss=0.2527 val_f1=0.91922 gap=+3.98pp
+dropout seed=33 epoch=16 train_loss=0.1603 val_loss=0.2797 val_f1=0.91291 gap=+3.94pp
+dropout seed=33 epoch=17 train_loss=0.1557 val_loss=0.2731 val_f1=0.92198 gap=+4.15pp
+dropout seed=33 epoch=18 train_loss=0.1541 val_loss=0.2746 val_f1=0.91871 gap=+4.49pp
+dropout seed=33 epoch=19 train_loss=0.1438 val_loss=0.2752 val_f1=0.91866 gap=+4.47pp
+dropout seed=33 epoch=20 train_loss=0.1438 val_loss=0.2773 val_f1=0.91963 gap=+4.97pp
+dropout seed=33 epoch=21 train_loss=0.1382 val_loss=0.3032 val_f1=0.91830 gap=+4.75pp
+dropout seed=33 epoch=22 train_loss=0.1382 val_loss=0.3089 val_f1=0.91480 gap=+4.97pp
+dropout seed=33 epoch=23 train_loss=0.1323 val_loss=0.2795 val_f1=0.92066 gap=+4.82pp
+dropout seed=33 epoch=24 train_loss=0.1324 val_loss=0.3236 val_f1=0.91584 gap=+5.12pp
+dropout seed=33 epoch=25 train_loss=0.1307 val_loss=0.2939 val_f1=0.91541 gap=+5.51pp
+dropout seed=33 epoch=26 train_loss=0.1212 val_loss=0.3205 val_f1=0.91804 gap=+5.46pp
+dropout seed=33 epoch=27 train_loss=0.1205 val_loss=0.3230 val_f1=0.92039 gap=+5.42pp
+dropout seed=33 epoch=28 train_loss=0.1232 val_loss=0.3261 val_f1=0.91528 gap=+5.60pp
+dropout seed=33 epoch=29 train_loss=0.1153 val_loss=0.3435 val_f1=0.91952 gap=+5.79pp
+dropout seed=33 epoch=30 train_loss=0.1196 val_loss=0.3263 val_f1=0.91905 gap=+5.91pp
+[lr_0.003] finished dropout seed 33

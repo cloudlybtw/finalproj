@@ -1,78 +1,252 @@
+"""Write notebooks/fashion_mnist.ipynb, the experiment entry point (protocol v2).
+
+The markdown in sections 1-2 is the pre-registration: it is written, and the
+notebook generated, before `scripts/run_notebook.py --mode train` fits anything.
+"""
 from pathlib import Path
-import nbformat as n
-nb=n.v4.new_notebook(); cells=[]
-def md(s): cells.append(n.v4.new_markdown_cell(s))
-def code(s): cells.append(n.v4.new_code_cell(s))
-md('''# ROBT407: Dropout for Fashion-MNIST clothing classification
 
-**Research question:** Does adding dropout to a small CNN classification head improve macro-F1 on unseen clothing images? Which garments remain difficult?
+import nbformat
 
-This notebook is the experiment entry point. Source cells and the hypothesis were written before model fitting. `train` fits all models; `verify` replays saved evidence and checks every checkpoint against its saved test predictions. All ten categories are included. Team names and member contributions will be completed by the team before submission.''')
-md('''## 1. Prediction and fixed protocol (recorded before training)
+ROOT = Path(__file__).resolve().parents[1]
+cells = []
 
-**Hypothesis:** Head dropout at **p = 0.30** will increase mean held-out macro-F1 by reducing co-adaptation of the 64 hidden head features and the tendency of the dense head to fit training-specific details. The effect may be small: a compact CNN and a large training set can limit overfitting, while dropout can slow learning within a fixed budget. A negative or seed-dependent result remains valid.
 
-**One change:** the dropout probability between the head ReLU and final linear layer changes from 0 to 0.30. Trainable layers and parameter counts stay identical. Both variants start from paired identical weights and use an independent shuffle generator for identical minibatch order. Fixed: split seed 407, pixel preprocessing, Adam learning rate 0.001, no weight decay or augmentation, batch size 128, 12 epochs, and highest validation macro-F1 checkpoint (earliest tie). Seeds: 11, 22, 33. No CNN hyperparameter search is conducted: one prescribed setting per variant and three training repeats. Logistic regression tunes C in {0.01, 0.1, 1} on the same validation set.
+def md(text):
+    cells.append(nbformat.v4.new_markdown_cell(text.strip()))
 
-**Judgment:** primary metric is macro-F1, the unweighted mean of ten per-class F1 scores. Report all seeds, sample standard deviations (ddof=1), and each paired difference (dropout minus CNN). A positive mean is directional support in this fixed experiment; inconsistent signs weaken it. Three seeds describe training variation, not population significance. Accuracy and balanced accuracy are secondary metrics. Test metrics are computed only after every model and checkpoint is frozen. Representative CNN error plots use seed 11, chosen here before seeing results.
 
-**Inclusion and duplicate rules:** retain every official test example. Hash raw image pixels; remove development images with a hash present in test, remove conflicting-label development groups, and keep the first original index of every remaining exact duplicate group. Create one stratified 80/20 train/validation split of the remaining training pool. No object IDs are available. Internal official test duplicates remain and are disclosed. Near duplicates are outside the exact-hash audit. Fit a single global pixel mean and standard deviation on training images only.''')
-code('''from pathlib import Path
-import os, json, pandas as pd, numpy as np
-from IPython.display import display, Image
-from src.study import Study, verify_saved
+def code(text):
+    cells.append(nbformat.v4.new_code_cell(text.strip()))
+
+
+md('''
+# ROBT407: Does head dropout help a small CNN on Fashion-MNIST?
+
+**Team:** Aman Kalbiat, Daniyar Kabirov, Zhassulan Permegali (ROBT407 Machine Learning with Applications, Fall 2026, Nazarbayev University).
+
+**Research question:** Does adding dropout to the classification head of a small CNN improve macro-F1 on
+held-out clothing images, and which garments remain hardest to distinguish?
+
+This notebook is the experiment entry point. `train` mode fits every model, freezes the procedure and then
+scores the official test set once; `verify` mode replays the saved evidence in a fresh kernel and checks
+every checkpoint against its saved test predictions. All ten categories are included.
+''')
+
+md('''
+## 1. Study history: the 12-epoch pilot (disclosed)
+
+A first protocol (pilot) trained both CNN variants for **12 epochs**, froze, and scored the test set on
+20 November 2026. Test macro-F1 was 90.927 ± 0.017% for the plain CNN and 90.706 ± 0.146% with dropout
+(mean paired difference −0.221 pp; all three seeds negative). Its *validation* curves showed that the
+budget, not the comparison, limited the result:
+
+* all three plain-CNN checkpoints were the final epoch, and 5 of 6 runs had their lowest validation loss at
+  epoch 12 — the plain CNN had barely begun to overfit, leaving little for dropout to correct;
+* validation macro-F1 was still rising (by up to 1.2 pp between epochs 9 and 12);
+* training fit was only measured online, with dropout active, so the train–validation gap was not
+  comparable between variants;
+* the baseline's chosen C = 0.01 was the edge of its three-value grid.
+
+The pilot's code, results and report are archived unchanged in `pilot/`. Its test results were known when
+the protocol below was written, so the official test set is used a second time here. The revisions are
+justified by the validation evidence above, and this run is reported whatever its outcome.
+''')
+
+md('''
+## 2. Prediction and protocol v2 (recorded before training)
+
+**Changes from the pilot (decided from validation evidence, not test scores)**
+1. **Budget 12 → 30 epochs** for both variants (the assignment's suggested maximum). The checkpoint with the
+   highest validation macro-F1 over all 30 epochs is kept, earliest epoch on ties — early stopping applied
+   retrospectively, so both variants receive identical optimisation passes and complete curves.
+2. **Like-for-like overfitting measurement.** After every epoch a fixed, stratified 12,000-image subset of
+   the training partition (1,200 per class, chosen with seed 407) is scored in evaluation mode with the same
+   weights as validation. The train-subset − validation macro-F1 gap is therefore comparable across variants.
+3. **Baseline:** a scikit-learn `Pipeline` (standardizer fitted on training pixels → L2 logistic regression)
+   searched over seven log-spaced values C ∈ {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1}.
+4. **Test-sampling uncertainty:** a paired bootstrap over test images (10,000 replicates, seed 2026; models
+   held fixed) and an exact McNemar test per seed, alongside the seed standard deviation.
+
+**Unchanged:** data, inclusion rules, split (seed 407), training-only normalization, architecture, Adam with
+learning rate 0.001, batch size 128, no weight decay or augmentation, seeds 11/22/33 with paired initial
+weights and minibatch order, macro-F1 as the primary metric, the single controlled change (head dropout
+p = 0 versus 0.30), and seed 11 as the predeclared seed for exploratory plots. Because seeds and
+random-number use are unchanged, epochs 1–12 of every run must replay the pilot exactly; the analysis checks it.
+
+**Predictions**
+* **H1a — the plain CNN overfits within the budget:** for every seed its validation loss reaches a minimum
+  by epoch 27, after which the evaluation-mode train–validation macro-F1 gap widens.
+* **H1b — dropout reduces that overfitting:** at epoch 30 the gap is smaller with dropout in every seed pair.
+* **H2 (primary) — dropout improves held-out performance:** head dropout p = 0.30 increases mean test
+  macro-F1 over the plain CNN. Expected effect: small (tenths of a percentage point), possibly within
+  test-sampling noise.
+
+**Decision rules.** H2 is *directionally supported* if the mean paired difference (dropout − plain, three
+seeds) is positive and *consistently supported* if every seed is positive; the bootstrap interval reports
+whether the mean exceeds test-sampling noise but does not decide support. H1a and H1b are judged exactly as
+stated. A variant's budget is flagged as possibly binding if its selected checkpoint lies in the last three
+epochs for at least two of three seeds. Every seed is reported; three seeds describe training variability,
+not population significance. A negative result is a valid outcome.
+''')
+
+code('''
+from pathlib import Path
+import json
+import os
+
+import pandas as pd
+from IPython.display import Image, display
+
 from src.data import LABELS
+from src.study import Study, verify_saved
+
 ROOT = Path.cwd()
 MODE = os.environ.get('FASHION_MODE', 'train')
 print('Mode:', MODE)
-print(json.dumps(json.loads((ROOT/'config.json').read_text()), indent=2))
+print(json.dumps(json.loads((ROOT / 'config.json').read_text()), indent=2))
 study = Study(ROOT)
-display(study.hardware())''')
-md('''## 2. Data provenance and partition audit
+if MODE == 'train':
+    display(study.hardware())
+else:
+    display(json.loads((ROOT / 'results/environment.json').read_text()))
+''')
 
-Fashion-MNIST: Xiao, Rasul and Vollgraf (2017), arXiv:1708.07747v2, https://arxiv.org/abs/1708.07747. Original IDX files: https://github.com/zalandoresearch/fashion-mnist. Download with `python scripts/download_data.py`; the loader checks the authors' four MD5 values. This identifies the original release by content rather than a changing repository branch. We implement the IDX loader locally and do not reuse a tutorial training script. The training loop follows standard PyTorch practices described in https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html. Dropout rationale: Srivastava et al., JMLR 15 (2014), https://jmlr.org/papers/v15/srivastava14a.html.
+md('''
+## 3. Data provenance and partition audit
 
-The following summary records missing-data checks, label mapping, exact duplicates and every class count. Test image hashing is a contamination check, not performance-based selection.''')
-code('''display(study.d['audit'])
-display(pd.DataFrame(study.d['audit']['class_counts'], index=LABELS))
-print('Training-only normalization:', study.d['mean'], study.d['std'])''')
-md('''## 3. Implementation and sanity checks
+Fashion-MNIST: H. Xiao, K. Rasul and R. Vollgraf (2017), arXiv:1708.07747. Original IDX files:
+https://github.com/zalandoresearch/fashion-mnist. `python scripts/download_data.py` fetches them and checks
+the authors' MD5 values, which identify the release by content. The IDX parser is local (no TorchVision).
+The training loop follows the standard PyTorch pattern
+(https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html); dropout follows
+Srivastava et al., JMLR 15 (2014). Test images are hashed only to detect contamination, never to select models.
+''')
 
-Input N×1×28×28; Conv(1,16,3,pad=1), ReLU, MaxPool(2); Conv(16,32,3,pad=1), ReLU, MaxPool(2); flatten 1568; Linear(1568,64), ReLU, Dropout(p), Linear(64,10). Cross-entropy consumes raw logits and int64 class targets. `train()` enables dropout; evaluation uses `eval()` and `inference_mode()`. Each minibatch clears gradients, computes logits and loss, backpropagates, then applies Adam. Checkpoints use validation only. The subset-learning check uses 64 training images and is discarded afterward.''')
-code('''from src.study import SmallCNN
+code('''
+audit = study.d['audit']
+display(audit)
+display(pd.DataFrame(audit['class_counts'], index=LABELS))
+print('Training-only normalization: mean', study.d['mean'], 'sd', study.d['std'])
+''')
+
+md('''
+## 4. Implementation and sanity checks
+
+Input N×1×28×28 → Conv(1→16, 3×3, pad 1), ReLU, MaxPool(2) → Conv(16→32, 3×3, pad 1), ReLU, MaxPool(2) →
+flatten 1,568 → Linear(1,568→64), ReLU, **Dropout(p)**, Linear(64→10) raw logits. Cross-entropy takes the
+logits and int64 labels (no softmax layer). `train()` enables dropout; validation, the training-subset monitor
+and testing use `eval()` and `inference_mode()`. The 64-image fit below checks that the network can learn; it
+is discarded and is not a held-out result.
+''')
+
+code('''
+from src.study import SmallCNN
 print(SmallCNN())
-if MODE == 'train': display(study.checks())
-else: display(json.loads((ROOT/'results/checks.json').read_text()))''')
-md('## 4. Classical baseline and validation selection\nMultinomial logistic regression uses flattened normalized pixels and L2 regularization. All three C candidates must converge before the protocol can freeze. A pre-test setup run hit the original 500-iteration cap for C=0.1 and C=1; the common cap was raised to 5000 and all candidates rerun. These three initial fits and their times are disclosed in results/development_log.json; the CNN protocol stayed fixed. Training uses only the training partition, without refitting on validation.')
-code('''if MODE == 'train': display(study.baseline())
-else: display(pd.DataFrame(json.loads((ROOT/'results/baseline_tuning.json').read_text())['candidates']))''')
-md('## 5. Paired CNN training\nEvery run receives the full 12-epoch budget. We retain the checkpoint with the largest validation macro-F1. Online training loss/F1 use changing weights and active dropout; validation uses fixed epoch-end weights and dropout off, so their gap is descriptive rather than an exact like-for-like generalization gap.')
-code('''if MODE == 'train': display(study.train_cnns())
-else: display(pd.read_csv(ROOT/'results/training_runs.csv'))''')
-md('## 6. Freeze before test evaluation\nSave the chosen settings, checkpoints, split and source hashes before computing any test metric. Reusing saved predictions in verification does not select models or change settings.')
-code('''if MODE == 'train':
+if MODE == 'train':
+    display(study.checks())
+else:
+    display(json.loads((ROOT / 'results/checks.json').read_text()))
+''')
+
+md('''
+## 5. Classical baseline and validation selection
+
+A `Pipeline` fits the global pixel standardizer and multinomial L2 logistic regression (L-BFGS, tolerance
+1e-4, up to 5,000 iterations) on the training partition only. The C value with the highest validation
+macro-F1 is kept (ties: smaller C); it is not refitted on validation data. Every candidate must converge.
+''')
+
+code('''
+if MODE == 'train':
+    display(study.baseline())
+else:
+    display(pd.DataFrame(json.loads((ROOT / 'results/baseline_tuning.json').read_text())['candidates']))
+tuning = json.loads((ROOT / 'results/baseline_tuning.json').read_text())
+print('Selected C =', tuning['selected']['C'], '| interior of the grid:', tuning['selected_is_interior'])
+''')
+
+md('''
+## 6. Paired CNN training (30 epochs)
+
+Each run trains for the full budget. After every epoch the validation partition and the 12,000-image
+training subset are scored in evaluation mode, and the checkpoint with the highest validation macro-F1 is
+kept. Online training metrics (changing weights, dropout active) are also logged for comparison with the pilot.
+''')
+
+code('''
+if MODE == 'train':
+    display(study.train_cnns())
+else:
+    display(pd.read_csv(ROOT / 'results/training_runs.csv'))
+''')
+
+md('''
+## 7. Freeze, then evaluate the official test set once
+
+`freeze` hashes the configuration, split, all seven checkpoints and `src/` (including the analysis and the
+decision rules) before any test metric exists. `evaluate` refuses to run if any of those files changed.
+''')
+
+code('''
+if MODE == 'train':
     frozen = study.freeze()
     print('Procedure frozen at', frozen['frozen_at_utc'])
     display(study.evaluate())
 else:
-    display(json.loads((ROOT/'results/frozen_protocol.json').read_text())['selected_cnns'])
-    display(pd.read_csv(ROOT/'results/comparison.csv'))''')
-md('## 7. Reproduce numbers and inspect evidence\nMetrics below are recomputed from saved official-test predictions. Mean and sample SD aggregate training seeds, not independent test samples. Every model sees the same 10,000 indices.')
-code('''from src.analysis import build_analysis
+    display(pd.read_csv(ROOT / 'results/comparison.csv'))
+''')
+
+md('''
+## 8. Recompute the evidence
+
+Metrics are recomputed from the saved predictions and every checkpoint is reloaded. Means and sample SDs
+(ddof = 1) summarize three training seeds; the bootstrap summarizes test-sampling uncertainty with the
+models held fixed.
+''')
+
+code('''
+from src.analysis import build_analysis, format_verdict
 display(verify_saved(ROOT, check_checkpoints=True))
-build_analysis(ROOT)
-display(pd.read_csv(ROOT/'results/summary.csv'))
-display(pd.read_csv(ROOT/'results/matched_seed_deltas.csv'))''')
-code('''import runpy
-runpy.run_path(str(ROOT/'scripts/refine_figures.py'))
-for figure in ['comparison','learning_curves','confusion_matrices','class_f1','representative_errors']:
-    display(Image(filename=str(ROOT/f'figures/{figure}.png')))
-display(pd.read_csv(ROOT/'results/error_pairs.csv').head(20))''')
-md('''## 8. Interpretation and limitations
+analysis = build_analysis(ROOT)
+display(pd.read_csv(ROOT / 'results/summary.csv'))
+display(pd.read_csv(ROOT / 'results/matched_seed_deltas.csv'))
+display(pd.read_csv(ROOT / 'results/training_diagnostics.csv'))
+display(json.loads((ROOT / 'results/bootstrap.json').read_text()))
+display(pd.read_csv(ROOT / 'results/val_test_gap.csv'))
+''')
 
-The completed interpretation is grounded in the tables and images above and the report. Error examples and garment-shape explanations formed after inspecting the test set are **exploratory**. Fashion-MNIST is low-resolution grayscale catalog imagery; performance does not establish accuracy on real camera photos, new clothing sources or demographic groups. Exact deduplication cannot detect every related item. A single split, one dropout rate, one CNN size and a fixed budget limit generalization. Three seeds quantify training variability only.
+md('## 9. Verdict from the pre-registered decision rules')
 
-No pretrained weights or external training data are used. The baseline and neural models use the same examples and normalization but have different representation families; the controlled causal comparison is CNN versus CNN plus dropout. Code was prepared with AI assistance; team members must review and understand it and supply their actual names and contributions. Recording and Moodle submission remain pending.''')
-nb.cells=cells
-nb.metadata={'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'},'language_info':{'name':'python','version':'3.14'}}
-Path('notebooks').mkdir(exist_ok=True); n.write(nb,'notebooks/fashion_mnist.ipynb')
+code('''
+pilot = json.loads((ROOT / 'results/pilot_comparison.json').read_text())
+print(format_verdict(analysis['verdict'], pilot))
+''')
+
+md('## 10. Figures and exploratory error analysis')
+
+code('''
+import runpy
+runpy.run_path(str(ROOT / 'scripts/make_figures.py'), run_name='__main__')
+for name in ['comparison', 'learning_curves', 'confusion_matrices', 'class_f1', 'representative_errors']:
+    display(Image(filename=str(ROOT / f'figures/{name}.png')))
+display(pd.read_csv(ROOT / 'results/error_pairs.csv').head(12))
+''')
+
+md('''
+## 11. Reading the results
+
+The verdict in section 9 applies the section 2 rules mechanically to frozen results. Explanations of why an
+effect does or does not appear, alternative explanations and limitations are discussed in the report.
+Error examples and garment-shape descriptions formed after inspecting test predictions are exploratory.
+Fashion-MNIST is low-resolution grayscale catalogue imagery, so these results do not establish accuracy on
+camera photographs. No pretrained weights or external training data are used. The code was prepared with AI
+assistance; the report's contribution statement describes each member's role.
+''')
+
+notebook = nbformat.v4.new_notebook()
+notebook.cells = cells
+notebook.metadata = {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
+                     'language_info': {'name': 'python', 'version': '3.14'}}
+(ROOT / 'notebooks').mkdir(exist_ok=True)
+nbformat.write(notebook, ROOT / 'notebooks/fashion_mnist.ipynb')
+print('Wrote', ROOT / 'notebooks/fashion_mnist.ipynb')

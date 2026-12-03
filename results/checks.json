@@ -20,6 +20,7 @@
   "paired_initial_weights_equal": true,
   "dropout_off_in_eval": true,
   "dropout_stochastic_in_train": true,
+  "monitor_subset_inside_train_and_disjoint_from_validation": true,
   "parameters": 105866,
   "layer_shapes": {
     "features.0": [

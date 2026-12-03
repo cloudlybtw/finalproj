@@ -1,75 +1,148 @@
-# ROBT407: head dropout on Fashion-MNIST
+# ROBT407 final project: does head dropout help a small CNN on Fashion-MNIST?
 
-This repository contains the complete experiment, an executed notebook with visible outputs, verified predictions, an IEEEtran report and slides. The assignment is `ROBT407_Final_Project_2026.pdf`; its requirement index is `docs/requirements_checklist.md`. Names and individual contribution details must be supplied by the team. The recording and Moodle submission are pending.
+Team: Aman Kalbiat, Daniyar Kabirov, Zhassulan Permegali — ROBT407 Machine Learning with Applications, Fall 2026, Nazarbayev University.
 
-## Reproduce the experiment
+We compare a validation-tuned logistic-regression baseline with a small PyTorch CNN, then test one
+controlled change: dropout (p = 0.30) in the CNN's classification head. Both CNN variants share initial
+weights, minibatch order, optimizer and budget for three seeds, and the prediction was recorded in the
+notebook before training.
 
-Tested on Python 3.14, macOS arm64, CPU. Exact versions are in `requirements.txt`; hardware and major versions are also in `results/environment.json`. Use the same versions where wheels are available. Other platforms may need a compatible PyTorch build, and exact floating-point results can differ.
+## Results at a glance (official test set, 10,000 images)
 
-From the extracted repository root:
+| Model | Test macro-F1 (mean ± SD, 3 seeds) | Selected epochs |
+|---|---|---|
+| Logistic regression (C = 0.01) | 84.41% | – |
+| CNN | 91.15 ± 0.24% | 15, 19, 12 |
+| CNN + head dropout (p = 0.30) | 91.32 ± 0.05% | 26, 19, 27 |
+
+Applying the decision rules recorded before training (`results/hypothesis_verdict.json`):
+
+* **H1a supported.** Trained for 30 epochs the plain CNN overfits: validation loss bottoms out at epochs
+  12, 9 and 12 and then rises, and the evaluation-mode train-subset − validation macro-F1 gap reaches 7.4 pp.
+* **H1b supported.** Dropout narrows that gap in every seed pair (5.7 pp at epoch 30).
+* **H2 directionally supported, seeds disagree.** Dropout − plain test macro-F1: +0.17, −0.03, +0.36 pp
+  (mean +0.165 pp). Paired bootstrap 95% interval −0.10 to +0.43 pp; McNemar p = 0.47, 1.00, 0.11. The gain
+  is within test-sampling noise.
+* **Post-hoc checks (validation data only, after the test run; rules saved first).** Extending all six runs
+  to 50 epochs moves one checkpoint and gains at most 0.06 pp, so 30 epochs was not binding; 0.001 was the best
+  of three learning rates (0.0003, 0.001, 0.003) for both variants. At 0.003, where the plain CNN overfits by
+  epoch 5, dropout's validation advantage grows to +0.42 pp with every seed positive — dropout helps more when
+  overfitting is faster. See `notebooks/post_hoc_checks.executed.ipynb`.
+
+Shirts are the hardest class for every model (CNN F1 ≈ 74%), confused mainly with T-shirts, coats and
+pullovers.
+
+## Study history: pilot, then protocol v2
+
+A first protocol trained for 12 epochs. Its validation curves showed the budget was binding (every
+plain-CNN checkpoint was the last epoch; validation loss still falling in 5 of 6 runs), so the test of an
+overfitting remedy was weak. Protocol v2 trains for 30 epochs, measures overfitting like-for-like in
+evaluation mode, searches the baseline over a wider grid, and adds test-sampling uncertainty. The pilot is
+archived unchanged in `pilot/` (see `pilot/README.md`); its test scores were known when v2 was written, so
+the official test set is used twice. This is disclosed in the notebook, the report and
+`results/frozen_protocol.json`. Seeds and random-number use are unchanged, so epochs 1–12 of every v2 run
+replay the pilot exactly (`results/pilot_comparison.json`).
+
+## Reproduce
+
+Tested with Python 3.14.2 on macOS (Apple M4, CPU only). Exact package versions are in `requirements.txt`;
+hardware and versions of the recorded run are in `results/environment.json`. Other platforms may need a
+compatible PyTorch build, and floating-point results can differ across hardware and library versions.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python scripts/download_data.py
-.venv/bin/python scripts/run_notebook.py --mode train
+.venv/bin/python scripts/download_data.py                 # original IDX files, MD5-checked
+.venv/bin/python scripts/run_notebook.py --mode train     # about 20 minutes on a laptop CPU
 ```
 
-The final command executes `notebooks/fashion_mnist.ipynb` in a **new kernel**, using the current interpreter, and saves `notebooks/fashion_mnist.executed.ipynb`. It trains three logistic candidates and six CNNs, freezes the procedure, evaluates the official test set, checks saved predictions against checkpoints, and generates the figures/tables. It overwrites model/result files. Preserve the delivered results separately if comparing a rerun. Allow sufficient time for 72 CNN epochs on CPU. All training data are loaded into RAM; allow several GB. No GPU is required.
+`--mode train` executes `notebooks/fashion_mnist.ipynb` in a fresh kernel and saves
+`notebooks/fashion_mnist.executed.ipynb`. It audits the data, fits the seven baseline candidates and the six
+CNNs, freezes the procedure (SHA-256 of configuration, split, checkpoints and `src/`), scores the official
+test set once, applies the pre-registered decision rules and draws the figures. It overwrites `results/`,
+`checkpoints/` and `figures/`; keep a copy of the delivered files if you want to compare.
 
-To verify archive integrity immediately after extraction, run `.venv/bin/python scripts/verify_package.py` after installing dependencies. This validates the ZIP manifest, independently recomputes metrics from confusion counts, and checks frozen experiment hashes. Run it before regenerating outputs; afterward use `--skip-manifest` because generated PDFs and execution timestamps change.
-
-For a quick fresh-kernel verification of the supplied results without retraining:
+Quick checks without retraining:
 
 ```sh
-.venv/bin/python scripts/download_data.py
-.venv/bin/python scripts/run_notebook.py --mode verify --output notebooks/fashion_mnist.verified.ipynb
+.venv/bin/python scripts/verify_package.py                  # right after unzipping (checks the manifest)
+.venv/bin/python scripts/run_notebook.py --mode verify      # fresh-kernel replay of the saved evidence
 ```
 
-The supplied `fashion_mnist.executed.ipynb` retains the full training outputs; `fashion_mnist.verified.ipynb` records a fresh-kernel replay. A post-execution error-grid spacing repair is documented in `results/figure_layout_fix.json`. It changes no experiment source, model or metric; `scripts/refine_figures.py` applies the repair in every notebook reproduction.
+`verify` mode reloads every checkpoint and confirms its predictions on all 10,000 test images, recomputes
+every metric and regenerates the tables and figures. It does not retrain.
 
-This checks every saved checkpoint's predictions on all 10,000 test examples against the saved arrays, recomputes all accuracy/macro-F1/balanced-accuracy values, regenerates tables and plots, and saves visible notebook outputs. It does not claim a second independent training run.
+Post-hoc robustness checks (validation data only, run after the test evaluation; decision rules saved in
+`results/post_hoc/plan.json` before the runs):
+
+```sh
+.venv/bin/python scripts/post_hoc_checks.py --experiment budget          # 6 runs x 50 epochs
+.venv/bin/python scripts/post_hoc_checks.py --experiment learning_rate   # 12 runs at 0.0003 and 0.003
+.venv/bin/python scripts/post_hoc_checks.py --summarize                  # tables + figures/post_hoc_checks.*
+.venv/bin/python scripts/make_post_hoc_notebook.py && .venv/bin/python scripts/run_notebook.py --mode post_hoc
+```
+
+Each run trains in a sandbox copy under `tmp/post_hoc/`, so the frozen configuration, split, checkpoints and
+results are never rewritten, and no model predicts the test set.
 
 ## Data and split
 
-The data are the original 2017 Fashion-MNIST IDX release by Han Xiao, Kashif Rasul and Roland Vollgraf. Source: <https://github.com/zalandoresearch/fashion-mnist>; paper: <https://arxiv.org/abs/1708.07747v2>. `src/data.py` downloads four gzip files over verified HTTPS from the authors' repository and validates the authors' MD5 values. Raw datasets are deliberately excluded from the ZIP. There is no TorchVision dependency because a local IDX parser reads the original bytes directly.
+Fashion-MNIST, original 2017 IDX release by Han Xiao, Kashif Rasul and Roland Vollgraf
+(<https://github.com/zalandoresearch/fashion-mnist>, <https://arxiv.org/abs/1708.07747>). `src/data.py`
+downloads the four files over verified HTTPS and checks the authors' MD5 values; raw data are not included
+in the ZIP. The official 10,000-image test set is kept intact. The inclusion policy (fixed before any model
+comparison) removes development images whose exact pixels appear in test, removes conflicting-label
+duplicate groups and keeps one image per exact duplicate; the audit found none, so all 60,000 development
+images are split 80/20, stratified, with seed 407. A stratified 12,000-image subset of the training
+partition is also scored in evaluation mode after every epoch, purely to measure training fit. Indices:
+`results/split_indices.npz`; audit, label mapping and class counts: `results/data_audit.json`.
 
-Keep the official 10,000-example test set intact. Before splitting development data, remove hashes overlapping test, remove conflicting-label development hash groups and keep one example per remaining exact image hash. Then stratify the retained development examples 80/20 using seed 407. Saved original indices: `results/split_indices.npz`. Full label mapping, exclusions, class balance and training-only global normalization: `results/data_audit.json`.
+## Protocol v2
 
-## Study design and files
+* **Baseline:** scikit-learn `Pipeline` (global pixel standardizer fitted on training images → multinomial
+  L2 logistic regression), C ∈ {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1} chosen by validation macro-F1.
+* **CNN:** 2 × (3×3 convolution, ReLU, 2×2 max pool) → linear 1,568→64 → ReLU → dropout p → linear 64→10;
+  105,866 parameters. Only p changes (0 vs 0.30).
+* **Training:** Adam (learning rate 0.001), batch 128, 30 epochs, no weight decay or augmentation; seeds
+  11/22/33 with paired initial weights and a dedicated shuffle generator; keep the epoch with the highest
+  validation macro-F1 (earliest on ties).
+* **Evaluation:** macro-F1 (primary), accuracy and balanced accuracy on the official test set; paired
+  differences per seed, exact McNemar tests and a paired bootstrap over test images.
 
-The pre-run hypothesis and controlled settings are in notebook section 1 and `config.json`. Both CNNs use 12 epochs, Adam at 0.001, batch size 128, paired seeds 11/22/33 and highest validation macro-F1 checkpoint selection (earliest tie). Dropout p=0.30 is the sole neural pipeline change. A dedicated shuffle generator keeps each matched seed's minibatch order identical. A three-candidate logistic C search uses only validation data. No test-set tuning is permitted.
+## Files
 
-- `src/study.py`: model, checks, training, freeze, test evaluation, verification.
-- `src/analysis.py`: metrics summaries and publication figures.
-- `results/comparison.csv`: baseline plus all six neural runs.
-- `results/summary.csv`, `matched_seed_deltas.csv`: seed summaries and paired effects.
-- `results/test_predictions.npz`: official indices, labels, all seven prediction vectors.
-- `results/frozen_protocol.json`: timestamp, selected models and SHA-256 provenance.
-- `results/history_*.csv`: all training and validation curves.
-- `results/baseline_tuning.json`, `training_runs.csv`: selection and timing budgets.
-- `checkpoints/`: baseline estimator and six PyTorch state dictionaries. Load these only from this trusted project.
-- `report/`: LaTeX source and genuine IEEEtran class.
-- `output/pdf/`: compiled report and slides.
-- `docs/`: assignment checklist, recording outline and team completion instructions.
+- `notebooks/` — source notebook (pre-registration in sections 1–2), executed and verified copies, and
+  `post_hoc_checks.executed.ipynb` (validation-only robustness checks).
+- `src/data.py`, `src/study.py` — data audit/split, model, training, freeze, evaluation, verification.
+- `src/analysis.py` — statistics and the coded decision rules (hashed before the test evaluation).
+- `scripts/make_figures.py`, `build_report_tables.py`, `build_report_figures.py`, `build_slides.py` —
+  presentation from saved results only.
+- `results/` — every number: `comparison.csv`, `summary.csv`, `matched_seed_deltas.csv`, `bootstrap.json`,
+  `training_diagnostics.csv`, `hypothesis_verdict.json`, `pilot_comparison.json`, histories, confusion
+  matrices, `frozen_protocol.json`, `test_predictions.npz`; `results/post_hoc/` holds the post-hoc plan,
+  histories, logs and summaries.
+- `scripts/post_hoc_checks.py`, `make_post_hoc_notebook.py` — the validation-only robustness checks.
+- `checkpoints/` — the baseline pipeline and six PyTorch state dictionaries (load only from this project).
+- `report/` — LaTeX source (unmodified IEEEtran class) and generated tables; `output/pdf/` — report and slides.
+- `pilot/` — the archived 12-epoch study.
 
-## Completed archive reproduction check
-
-The submission was extracted into a fresh temporary project and all 74 pinned packages installed in a fresh virtual environment. Both the dependency check and archive-manifest check passed. The full training command then refitted all three baseline candidates and all six CNNs. Every test prediction vector, selected epoch, metric and learning-curve value exactly matched the delivered reference run. Times differed and are kept separate from the study's original timing results.
-
-Evidence: `results/archive_reproduction.json`, `verification/fashion_mnist.retrained.ipynb` and `verification/retrained_comparison.csv`. The copied report sources also compiled successfully using archived inputs and the existing compiler/cache dependencies; `verification/archive_report_verification.json` records that check. No raw dataset files are packaged. The archive manifest protects the delivered files; regenerating outputs changes their hashes as expected.
-
-## Report compilation
+## Report and slides
 
 ```sh
 .venv/bin/python scripts/build_report_tables.py
 .venv/bin/python scripts/build_report_figures.py
-python3 tools/setup_tectonic.py
+python3 tools/setup_tectonic.py            # once; or use any TeX installation with IEEEtran
 sh tools/compile_latex.sh report/report.tex output/pdf
+.venv/bin/python scripts/build_slides.py
+.venv/bin/python scripts/package_submission.py
 ```
 
-First compilation downloads TeX support files; internet access is required. Tool provenance and cross-platform setup: `tools/LATEX_TOOLCHAIN.md`. Alternatively use a standard TeX installation with IEEEtran and compile from `report/`. The report tables are generated from saved results as documented in the report sources. The slides are regenerated with `.venv/bin/python scripts/build_slides.py`.
+The first LaTeX compilation downloads TeX support files. Toolchain provenance: `tools/LATEX_TOOLCHAIN.md`.
 
-## Sources and credit
+## Sources, credit and AI assistance
 
-The local code was written for this study with AI assistance; no pretrained model or external training data are used. The training loop follows the standard PyTorch zero-grad / forward / cross-entropy / backward / optimizer-step pattern described in <https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html>. Logistic regression and metrics use scikit-learn <https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html>. Dropout: Srivastava et al. (2014), <https://jmlr.org/papers/v15/srivastava14a.html>. The report cites these sources. Team members must understand the code and replace the team metadata before submitting.
+The code and the drafts of the report, slides and video script were prepared with AI assistance
+(Anthropic's Claude); see `docs/code_provenance.md`.
+No pretrained model or external training data is used. The training loop follows the standard PyTorch
+pattern (<https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html>); the baseline and
+metrics use scikit-learn; dropout follows Srivastava et al., JMLR 15 (2014). The report cites all sources.

@@ -1,8 +1,26 @@
 {
   "candidates": [
     {
+      "C": 0.001,
+      "seconds": 4.130050582811236,
+      "iterations": 331,
+      "converged": true,
+      "accuracy": 0.8495833333333334,
+      "macro_f1": 0.8487901470020887,
+      "balanced_accuracy": 0.8495833333333334
+    },
+    {
+      "C": 0.003,
+      "seconds": 3.9371442082338035,
+      "iterations": 328,
+      "converged": true,
+      "accuracy": 0.8559166666666667,
+      "macro_f1": 0.8551450436055692,
+      "balanced_accuracy": 0.8559166666666668
+    },
+    {
       "C": 0.01,
-      "seconds": 5.39446874987334,
+      "seconds": 5.587445999961346,
       "iterations": 484,
       "converged": true,
       "accuracy": 0.8600833333333333,
@@ -10,8 +28,17 @@
       "balanced_accuracy": 0.8600833333333332
     },
     {
+      "C": 0.03,
+      "seconds": 8.584738583303988,
+      "iterations": 713,
+      "converged": true,
+      "accuracy": 0.857,
+      "macro_f1": 0.8564088338691288,
+      "balanced_accuracy": 0.857
+    },
+    {
       "C": 0.1,
-      "seconds": 5.843002459034324,
+      "seconds": 6.226972708012909,
       "iterations": 510,
       "converged": true,
       "accuracy": 0.8544166666666667,
@@ -19,8 +46,17 @@
       "balanced_accuracy": 0.8544166666666667
     },
     {
+      "C": 0.3,
+      "seconds": 8.938171666115522,
+      "iterations": 751,
+      "converged": true,
+      "accuracy": 0.8493333333333334,
+      "macro_f1": 0.8485950769369222,
+      "balanced_accuracy": 0.8493333333333333
+    },
+    {
       "C": 1.0,
-      "seconds": 12.615055332891643,
+      "seconds": 13.647461333312094,
       "iterations": 1112,
       "converged": true,
       "accuracy": 0.8455833333333334,
@@ -30,13 +66,19 @@
   ],
   "selected": {
     "C": 0.01,
-    "seconds": 5.39446874987334,
+    "seconds": 5.587445999961346,
     "iterations": 484,
     "converged": true,
     "accuracy": 0.8600833333333333,
     "macro_f1": 0.8595612476831439,
     "balanced_accuracy": 0.8600833333333332
   },
+  "selected_is_interior": true,
   "parameters": 7850,
-  "total_seconds": 23.852526541799307
+  "total_seconds": 51.0519850817509,
+  "scaler": {
+    "mean": 0.28588689913465387,
+    "std": 0.3529352823291432,
+    "matches_cnn_normalization": true
+  }
 }

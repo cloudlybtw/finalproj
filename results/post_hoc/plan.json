@@ -1,0 +1,7 @@
+{
+  "written_at_utc": "2026-11-30T23:14:17.489189+00:00",
+  "purpose": "Post-hoc robustness checks on validation data only; no model predicts the test set.",
+  "budget": "Repeat all six CNN runs for 50 epochs with the same seeds and settings. Epochs 1-30 should replay the saved histories exactly. The 30-epoch budget was binding for a variant if, in at least 2 of its 3 seeds, the checkpoint rule over 50 epochs selects an epoch after 30 whose validation macro-F1 is at least 0.25 pp above the 30-epoch selection.",
+  "learning_rate": "Retrain both variants for 30 epochs at learning rates 0.0003 and 0.003 (seeds 11/22/33; 0.001 is the frozen study). 0.001 is an adequate shared rate if, for each variant, its mean selected validation macro-F1 is within 0.25 pp of the best of the three rates. A rate shows a clear dropout effect if all three paired validation differences (dropout - plain) share a sign and their mean exceeds 0.25 pp in magnitude.",
+  "threshold_pp": 0.25
+}

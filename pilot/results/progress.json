@@ -1,0 +1,10 @@
+{
+  "variant": "dropout",
+  "seed": 33,
+  "epoch": 12,
+  "train_loss_online": 0.22809677221377692,
+  "train_macro_f1_online": 0.9155239421711139,
+  "val_loss": 0.23217912165323892,
+  "val_macro_f1": 0.913270303915397,
+  "val_accuracy": 0.9143333333333333
+}

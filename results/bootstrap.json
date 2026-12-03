@@ -1,0 +1,29 @@
+{
+  "replicates": 10000,
+  "seed": 2026,
+  "scope": "Test images resampled with replacement, same draw for all seven fixed models; describes test-sampling uncertainty only.",
+  "mean_delta_pp_interval": [
+    -0.09632890050186749,
+    0.4274654802740378
+  ],
+  "fraction_mean_delta_positive": 0.8925,
+  "per_seed_delta_pp_intervals": {
+    "11": [
+      -0.2698214021468312,
+      0.6196291016220964
+    ],
+    "22": [
+      -0.47369548999504796,
+      0.4064635213576087
+    ],
+    "33": [
+      -0.09247656671123095,
+      0.8034270048109454
+    ]
+  },
+  "cnn_minus_logistic_pp_interval": [
+    6.155866445631641,
+    7.323918098520752
+  ],
+  "single_accuracy_binomial_se_pp": 0.2834402758959989
+}

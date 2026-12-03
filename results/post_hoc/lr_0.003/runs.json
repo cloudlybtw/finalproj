@@ -1,0 +1,50 @@
+[
+  {
+    "learning_rate": 0.003,
+    "variant": "cnn",
+    "seed": 11,
+    "train_seconds": 210.00716191809624,
+    "monitor_seconds": 11.638739377260208,
+    "wall_seconds": 222.25476879114285
+  },
+  {
+    "learning_rate": 0.003,
+    "variant": "cnn",
+    "seed": 22,
+    "train_seconds": 588.3385959123261,
+    "monitor_seconds": 9.722809836734086,
+    "wall_seconds": 598.6599845839664
+  },
+  {
+    "learning_rate": 0.003,
+    "variant": "cnn",
+    "seed": 33,
+    "train_seconds": 142.5543912453577,
+    "monitor_seconds": 9.302925288211554,
+    "wall_seconds": 152.44971104199067
+  },
+  {
+    "learning_rate": 0.003,
+    "variant": "dropout",
+    "seed": 11,
+    "train_seconds": 138.85176904359832,
+    "monitor_seconds": 8.816145250573754,
+    "wall_seconds": 148.23631341615692
+  },
+  {
+    "learning_rate": 0.003,
+    "variant": "dropout",
+    "seed": 22,
+    "train_seconds": 137.54987283609807,
+    "monitor_seconds": 8.715923416428268,
+    "wall_seconds": 146.82579762488604
+  },
+  {
+    "learning_rate": 0.003,
+    "variant": "dropout",
+    "seed": 33,
+    "train_seconds": 140.68214824749157,
+    "monitor_seconds": 9.05875375168398,
+    "wall_seconds": 150.32136974995956
+  }
+]

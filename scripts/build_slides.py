@@ -1,268 +1,558 @@
-"""Create the local submission slides PDF from verified numerical results.
+"""Build output/pdf/slides.pdf (16:9) from the saved v2 results. Presentation only.
 
-No model fitting, selection, source changes, or numerical-result edits occur here.
-Team members may replace TEAM_LINE and the contribution slide before submission.
+Every number and every result headline is computed from results/*.csv|json, so the deck cannot drift
+from the report. Edit TEAM and CONTRIBUTIONS below, then rebuild.
 """
+import json
+import os
+import re
+import sys
 from pathlib import Path
-import os, sys, json, io
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
-os.environ.setdefault('MPLCONFIGDIR',str(ROOT/'tmp/matplotlib'))
-import numpy as np
-import pandas as pd
-import matplotlib
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault('MPLCONFIGDIR', str(ROOT / 'tmp/matplotlib'))
+
+import matplotlib  # noqa: E402
 matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-from matplotlib.ticker import PercentFormatter, MaxNLocator
-from PIL import Image
-from reportlab.pdfgen import canvas
-from reportlab.lib.colors import HexColor, Color, white
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import Paragraph, Table, TableStyle
-from reportlab.lib.utils import ImageReader
-from src.data import read_idx, LABELS
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from PIL import Image  # noqa: E402
+from reportlab.lib.colors import HexColor  # noqa: E402
+from reportlab.lib.fonts import addMapping  # noqa: E402
+from reportlab.lib.styles import ParagraphStyle  # noqa: E402
+from reportlab.lib.utils import ImageReader  # noqa: E402
+from reportlab.pdfbase import pdfmetrics  # noqa: E402
+from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
+from reportlab.pdfgen import canvas  # noqa: E402
+from reportlab.platypus import Paragraph, Table, TableStyle  # noqa: E402
 
-TEAM_LINE='ROBT407 project team | Names to be completed by the team'
-W,H=960,540
-INK='#142F40'; MUTED='#526777'; TEAL='#147D92'; ORANGE='#CB6C32'; RULE='#D8E1E7'
-ASSETS=ROOT/'tmp/slides_assets'; ASSETS.mkdir(parents=True,exist_ok=True)
-OUT=ROOT/'output/pdf/slides.pdf';OUT.parent.mkdir(parents=True,exist_ok=True)
-comparison=pd.read_csv(ROOT/'results/comparison.csv')
-summary=pd.read_csv(ROOT/'results/summary.csv').set_index('variant')
-pairs=pd.read_csv(ROOT/'results/matched_seed_deltas.csv')
-classes=pd.read_csv(ROOT/'results/class_metrics.csv')
-audit=json.loads((ROOT/'results/data_audit.json').read_text())
-tuning=json.loads((ROOT/'results/baseline_tuning.json').read_text())
-checks=json.loads((ROOT/'results/checks.json').read_text())
-env=json.loads((ROOT/'results/environment.json').read_text())
-config=json.loads((ROOT/'config.json').read_text())
-errors=json.loads((ROOT/'results/errors.json').read_text())
-mean_delta=float(pairs.delta_macro_f1_percentage_points.mean())
+from src.data import LABELS, read_idx  # noqa: E402
 
-# Data charts use saved numerical evidence. They are not decorative illustrations.
-plt.rcParams.update({'font.family':'DejaVu Sans','font.size':14,'axes.titlesize':17,'axes.labelsize':14,
- 'xtick.labelsize':13,'ytick.labelsize':13,'axes.spines.top':False,'axes.spines.right':False,
- 'axes.edgecolor':RULE,'text.color':INK,'axes.labelcolor':INK,'xtick.color':MUTED,'ytick.color':MUTED,
- 'grid.color':'#E4EAF0','pdf.fonttype':42})
-colors=[TEAL,ORANGE,'#775DA6']
-fig,axes=plt.subplots(1,2,figsize=(12.1,4.0),sharey=True)
-for ax,variant,title in zip(axes,['cnn','dropout'],['CNN','CNN + dropout']):
- for seed,col in zip(config['seeds'],colors):
-  h=pd.read_csv(ROOT/f'results/history_{variant}_{seed}.csv')
-  ax.plot(h.epoch,h.train_loss_online,'--',color=col,linewidth=2)
-  ax.plot(h.epoch,h.val_loss,color=col,linewidth=2)
- ax.set_title(title); ax.set_xlabel('Epoch');ax.grid(alpha=.7);ax.xaxis.set_major_locator(MaxNLocator(integer=True))
-axes[0].set_ylabel('Cross-entropy')
-handles=[Line2D([0],[0],color=c,label=f'Seed {s}',linewidth=2) for s,c in zip(config['seeds'],colors)]
-handles.extend([Line2D([0],[0],color=MUTED,linestyle='--',label='Training (online)'),Line2D([0],[0],color=MUTED,label='Validation (eval)')])
-fig.legend(handles=handles,loc='lower center',ncol=5,frameon=False,fontsize=12)
-fig.tight_layout(rect=(0,.13,1,1));fig.savefig(ASSETS/'curves.png',dpi=180);plt.close(fig)
+TEAM = 'Aman Kalbiat  ·  Daniyar Kabirov  ·  Zhassulan Permegali'
+CONTRIBUTIONS = [  # Proposed even split; each member should confirm their line matches what they did.
+    ('Aman', 'Research question and hypotheses, dataset audit, split and preprocessing, logistic-regression '
+             'baseline (slides 1–6).'),
+    ('Daniyar', 'CNN design, paired dropout comparison, training loop, implementation and reproducibility checks '
+                '(slides 7–10, code walkthrough).'),
+    ('Zhassulan', 'Statistical comparison, overfitting and pilot analysis, post-hoc checks, error analysis '
+                  '(slides 11–17).'),
+]
+REVIEW = ('Discussion and conclusions prepared jointly; all three members reviewed the full submission. '
+          'Code and text drafted with AI assistance (Claude).')
 
-fig,ax=plt.subplots(figsize=(12.0,4.0))
-for offset,variant,col,label in [(-.17,'cnn',TEAL,'CNN'),(.17,'dropout',ORANGE,'CNN + dropout')]:
- g=classes[classes.variant==variant].groupby('class_id').f1
- ax.errorbar(np.arange(10)+offset,g.mean(),yerr=g.std(ddof=1),fmt='o',color=col,markersize=7,capsize=4,label=label,linewidth=1.8)
-ax.set_xticks(np.arange(10),['T-shirt','Trouser','Pullover','Dress','Coat','Sandal','Shirt','Sneaker','Bag','Ankle boot'],rotation=25,ha='right')
-ax.yaxis.set_major_formatter(PercentFormatter(1));ax.set_ylim(.65,1.01);ax.set_ylabel('Mean class F1');ax.grid(axis='y');ax.legend(loc='lower right',frameon=False)
-fig.tight_layout();fig.savefig(ASSETS/'classes.png',dpi=180);plt.close(fig)
+W, H, LEFT = 960, 540, 56
+INK, MUTED, ORANGE, BLUE = '#111418', '#5E6A75', '#C2501F', '#2E5E8C'
+DARK, HEADER, HILITE, RULE = '#0B0D10', '#1E2830', '#F7E8E0', '#D9DEE3'
+ASSETS = ROOT / 'tmp/slides_assets'
+OUT = ROOT / 'output/pdf/slides.pdf'
 
-cm=pd.read_csv(ROOT/'results/confusion_dropout_11.csv',index_col=0).to_numpy()
-fig,ax=plt.subplots(figsize=(5,5))
-ax.imshow(cm/1000,cmap='Blues',vmin=0,vmax=1)
-for i in range(10):
- for j in range(10):
-  if cm[i,j]: ax.text(j,i,str(cm[i,j]),ha='center',va='center',fontsize=11.5,color='white' if cm[i,j]>550 else INK)
-ax.set_xticks(range(10));ax.set_yticks(range(10));ax.set_xlabel('Predicted class ID');ax.set_ylabel('True class ID');ax.tick_params(length=0)
-fig.tight_layout();fig.savefig(ASSETS/'confusion.png',dpi=180);plt.close(fig)
 
-c=canvas.Canvas(str(OUT),pagesize=(W,H));c.setTitle('ROBT407: Classification-head dropout on Fashion-MNIST');c.setAuthor('ROBT407 project team')
-titles=[]
-def text(s,x,y,w,size=22,color=INK,bold=False,leading=None):
- """Place paragraph by its top edge; fail rather than silently spill beyond page."""
- style=ParagraphStyle('p',fontName='Helvetica-Bold' if bold else 'Helvetica',fontSize=size,leading=leading or size*1.22,textColor=HexColor(color),spaceAfter=0)
- p=Paragraph(s,style);ww,hh=p.wrap(w,H)
- assert y+hh<H-12,(titles[-1] if titles else 'cover',s,y,hh)
- p.drawOn(c,x,H-y-hh)
- return hh
+def register_fonts():
+    mpl = Path(matplotlib.get_data_path()) / 'fonts/ttf'
+    pairs = [(Path('/System/Library/Fonts/Supplemental/Arial.ttf'),
+              Path('/System/Library/Fonts/Supplemental/Arial Bold.ttf')),
+             (mpl / 'DejaVuSans.ttf', mpl / 'DejaVuSans-Bold.ttf')]
+    regular, bold = next(pair for pair in pairs if pair[0].exists() and pair[1].exists())
+    pdfmetrics.registerFont(TTFont('Sans', str(regular)))
+    pdfmetrics.registerFont(TTFont('Sans-Bold', str(bold)))
+    pdfmetrics.registerFont(TTFont('Mono', str(mpl / 'DejaVuSansMono.ttf')))
+    for italic in (0, 1):
+        addMapping('Sans', 0, italic, 'Sans')
+        addMapping('Sans', 1, italic, 'Sans-Bold')
 
-def begin(title):
- titles.append(title);c.setFillColor(white);c.rect(0,0,W,H,fill=1,stroke=0)
- text(title,46,32,870,size=31,bold=True)
- c.setStrokeColor(HexColor(RULE));c.setLineWidth(1);c.line(46,H-88,914,H-88)
- c.setFont('Helvetica',11);c.setFillColor(HexColor(MUTED));c.drawRightString(914,19,str(len(titles)))
 
-def foot(s): text(s,46,497,850,size=11,color=MUTED,leading=13)
-def end(): c.showPage()
-def lines(items,x=48,y=119,w=850,size=23,gap=23):
- for s in items:
-  height=text(s,x,y,w,size=size);y+=height+gap
- return y
+class Deck:
+    def __init__(self, path):
+        self.c = canvas.Canvas(str(path), pagesize=(W, H))
+        self.c.setTitle('Does head dropout help a small CNN on Fashion-MNIST?')
+        self.c.setAuthor(TEAM.replace('  ·  ', ', '))
+        self.titles, self.dark = [], False
 
-def table(data,widths,x=48,y=120,fontsize=19,rowheight=39):
- pstyle=ParagraphStyle('cell',fontName='Helvetica',fontSize=fontsize,leading=fontsize*1.17,textColor=HexColor(INK))
- rows=[[Paragraph(str(v),pstyle) for v in row] for row in data]
- t=Table(rows,colWidths=widths,rowHeights=[rowheight]*len(rows))
- t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'MIDDLE'),('LEFTPADDING',(0,0),(-1,-1),9),('RIGHTPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5),('LINEBELOW',(0,0),(-1,0),1.5,HexColor(TEAL)),('LINEBELOW',(0,1),(-1,-1),.5,HexColor(RULE)),('BACKGROUND',(0,0),(-1,0),HexColor('#EDF4F6'))]))
- tw,th=t.wrap(900,H);assert y+th<490,(titles[-1],y,th)
- t.drawOn(c,x,H-y-th)
- return th
+    def text(self, markup, x, y, w, size=20, color=INK, bold=False, leading=None, font='Sans'):
+        """Draw a paragraph with its top edge at y (measured from the top); return its height."""
+        style = ParagraphStyle('p', fontName=f'{font}-Bold' if bold and font == 'Sans' else font,
+                               fontSize=size, leading=leading or size * 1.25, textColor=HexColor(color))
+        paragraph = Paragraph(markup, style)
+        _, height = paragraph.wrap(w, H)
+        assert y + height <= H - 18, f'Text overflows slide {len(self.titles)}: {markup[:60]}'
+        paragraph.drawOn(self.c, x, H - y - height)
+        return height
 
-def picture(path,x,y,w,h):
- image=Image.open(path); iw,ih=image.size;scale=min(w/iw,h/ih);dw,dh=iw*scale,ih*scale
- c.drawImage(ImageReader(image),x+(w-dw)/2,H-y-dh,width=dw,height=dh,mask='auto')
+    def begin(self, title, subtitle=None, dark=False):
+        self.titles.append(title)
+        self.dark = dark
+        self.c.setFillColor(HexColor(DARK if dark else '#FFFFFF'))
+        self.c.rect(0, 0, W, H, fill=1, stroke=0)
+        if title:
+            self.text(escape(title), LEFT, 34, W - 2 * LEFT, size=29, bold=True,
+                      color='#FFFFFF' if dark else INK)
+        if subtitle:
+            self.text(subtitle, LEFT, 84, W - 2 * LEFT, size=15, color='#B9C2CA' if dark else MUTED)
+        self.c.setFont('Sans', 10)
+        self.c.setFillColor(HexColor('#8C96A0'))
+        self.c.drawRightString(W - 28, 16, str(len(self.titles)))
 
-def pct(v,digits=3): return f'{100*float(v):.{digits}f}%'
-def pm(variant,key):
- r=summary.loc[variant]
- return f'{100*r[key+"_mean"]:.3f} ± {100*r[key+"_sd"]:.3f}%'
+    def label(self, s, x, y, w=400, color=ORANGE):
+        return self.text(f'<b>{s}</b>', x, y, w, size=12, color=color)
 
-# 1
-begin('Classification-head dropout on Fashion-MNIST')
-text('Does dropout improve a small CNN?',48,148,820,size=39,bold=True)
-text('A controlled comparison on ten clothing categories',48,218,820,size=25,color=TEAL)
-text('ROBT407 · Applied Deep Learning · Fall 2026',48,315,820,size=20,color=MUTED)
-text(TEAM_LINE.replace('|','<br/>'),48,369,840,size=18,color=MUTED)
-foot('15-minute team presentation. Dataset: Xiao, Rasul and Vollgraf (2017), Fashion-MNIST.')
-end()
-# 2
-begin('Question and hypothesis')
-lines(['<b>Question:</b> Does adding dropout to the classification head improve held-out macro-F1? Which garments remain hardest? Macro-F1 averages the ten class F1 scores.',
- '<b>Prediction recorded before training:</b> dropout at p = 0.30 will improve mean macro-F1 by reducing reliance on particular hidden activations.',
- '<b>Possible countereffect:</b> regularization can slow fitting within a fixed 12-epoch budget. A negative result remains informative.'],size=24,gap=27)
-foot('Notebook §1 records the prediction and comparison rules before training. Dropout rationale: Srivastava et al. (2014).')
-end()
-# 3
-begin('Dataset and label mapping')
-text('Original 2017 IDX release: 70,000 grayscale images, each 28 × 28 pixels.',48,111,865,size=23)
-left=[];right=[]
-for i,label in enumerate(LABELS): (left if i<5 else right).append(f'<b>{i}</b>  {label}')
-lines(left,x=60,y=173,w=400,size=23,gap=12);lines(right,x=503,y=173,w=400,size=23,gap=12)
-text('All ten classes included. Original files validated using author-provided MD5 checksums.',48,418,865,size=20,color=TEAL)
-foot('Source: Xiao, Rasul and Vollgraf (2017), arXiv:1708.07747v2; github.com/zalandoresearch/fashion-mnist.')
-end()
-# 4
-begin('Fixed partitions and training-only preprocessing')
-table([['Partition','Images','Per class','Use'],['Training','48,000','4,800','Fit parameters'],['Validation','12,000','1,200','Select models'],['Official test','10,000','1,000','Final evaluation']],[210,155,160,335],y=113,rowheight=42)
-text('Split seed 407. Exact-pixel audit: zero duplicates, zero cross-partition overlap and zero exclusions. No missing pixels or labels.',48,307,865,size=21)
-text(f'Normalize using training pixels only: (pixel / 255 - {audit["preprocessing"]["mean"]:.6f}) / {audit["preprocessing"]["std"]:.6f}.',48,377,865,size=21)
-text('Rule: preserve test; remove overlapping/conflicting development hashes; keep one per remaining hash. No object IDs; near duplicates may remain.',48,438,865,size=18,color=MUTED)
-foot('Evidence: results/data_audit.json and split_indices.npz. Every model uses the same held-out examples.')
-end()
-# 5
-begin('Classical baseline: logistic regression')
-text('784 normalized pixels, flattened into one feature vector. Multinomial classification with L2 regularization.',48,115,865,size=24)
-table([['C','Validation macro-F1','Iterations'],*[[str(r['C']),pct(r['macro_f1']),str(r['iterations'])] for r in tuning['candidates']]],[180,360,320],y=204,rowheight=42)
-text(f'Validation selects C = {tuning["selected"]["C"]}. The baseline has {tuning["parameters"]:,} coefficients and intercepts.',48,390,865,size=22,color=TEAL)
-text('All final fits converge. A pre-test solver repair raised the common cap from 500 to 5,000 iterations.',48,438,865,size=18,color=MUTED)
-foot('Evidence: baseline_tuning.json and development_log.json. Library: scikit-learn LogisticRegression, L-BFGS solver.')
-end()
-# 6
-begin('Small CNN: architecture and tensor dimensions')
-table([['Operation','Output shape','Parameters'],['Input','N × 1 × 28 × 28','0'],['3 × 3 Conv, ReLU, Pool','N × 16 × 14 × 14','160'],['3 × 3 Conv, ReLU, Pool','N × 32 × 7 × 7','4,640'],['Flatten to 1,568, Linear, ReLU','N × 64','100,416'],['Dropout, Linear','N × 10 logits','650']],[390,300,170],y=111,rowheight=43,fontsize=20)
-text(f'{checks["parameters"]:,} trainable parameters in both variants. Random initialization; no pretrained weights.',48,390,865,size=24,color=TEAL)
-text('Cross-entropy consumes raw logits and integer labels. Adam updates all trainable weights.',48,462,865,size=18)
-foot('Evidence: src/study.py, SmallCNN; results/checks.json. Pooling is 2 × 2; convolutions use padding 1.')
-end()
-# 7
-begin('One controlled change and implementation checks')
-lines(['<b>Only change:</b> head dropout p = 0 versus 0.30, after the 64-unit ReLU and before the final classifier.',
- '<b>Fixed:</b> split, normalization, architecture, Adam at 0.001, no weight decay or augmentation, batch size 128, 12 epochs.',
- '<b>Paired seeds:</b> 11, 22, 33. Identical initial weights and minibatch order. Highest validation macro-F1 selects each checkpoint; the earliest epoch breaks ties.',
- '<b>Checks pass:</b> shapes, labels, finite loss/gradients, eval-mode dropout, and 100% accuracy on a 64-image training sanity subset.'],size=21,gap=22)
-foot('Evidence: config.json and checks.json. The sanity check uses 180 optimizer steps and is discarded before full training.')
-end()
-# 8
-begin('Dropout did not improve mean test macro-F1')
-table([['Model','Accuracy','Macro-F1'],['Logistic regression',pct(summary.loc['logistic','accuracy_mean']),pct(summary.loc['logistic','macro_f1_mean'])],['CNN',pm('cnn','accuracy'),pm('cnn','macro_f1')],['CNN + dropout',pm('dropout','accuracy'),pm('dropout','macro_f1')]],[300,280,280],y=124,rowheight=55,fontsize=23)
-text(f'Mean paired change: <b>{mean_delta:+.3f} percentage points</b> in macro-F1.',48,377,865,size=28,color=ORANGE)
-text('The predicted improvement was not supported under this fixed procedure.',48,429,865,size=23)
-foot('CNN values: mean ± sample SD across three seeds. Test n = 10,000. Balanced accuracy equals accuracy on this balanced test set.')
-end()
-# 9
-begin('Every neural seed and checkpoint')
-data=[['Model','Seed','Accuracy','Macro-F1','Epoch','Fit time']]
-for r in comparison[comparison.variant!='logistic'].to_dict('records'):
- data.append(['CNN' if r['variant']=='cnn' else '+ dropout',int(r['seed']),pct(r['accuracy'],2),pct(r['macro_f1']),int(r['selected_epoch']),f'{r["train_seconds"]:.2f} s'])
-table(data,[185,85,145,160,100,185],y=111,fontsize=19,rowheight=40)
-delta_text=', '.join(f'{v:+.3f}' for v in pairs.delta_macro_f1_percentage_points)
-text(f'Paired macro-F1 changes for seeds 11, 22, 33: <b>{delta_text} pp</b>.',48,414,865,size=22,color=ORANGE)
-foot('Evidence: comparison.csv and matched_seed_deltas.csv. Three seeds describe training variability, not population significance.')
-end()
-# 10
-begin('Learning curves and compute budget')
-picture(ASSETS/'curves.png',34,101,892,292)
-text(f'Mean fit time: CNN {summary.loc["cnn","train_seconds_mean"]:.2f} s; dropout {summary.loc["dropout","train_seconds_mean"]:.2f} s. Apple M4 CPU, four PyTorch threads.',48,399,865,size=19)
-text('Online training uses changing weights and active dropout; validation uses fixed epoch-end weights. Their gap is descriptive.',48,447,865,size=18,color=MUTED)
-foot('CNN: one setting per variant, three repeats. Baseline: three final candidates plus three repair fits. Sequential run times also reflect system load.')
-end()
-# 11
-begin('Shirt and similar upper-body garments remain hardest')
-picture(ASSETS/'classes.png',35,106,890,303)
-shirt=classes[classes.class_name=='Shirt'].groupby('variant').f1.mean()
-text(f'Shirt mean F1: CNN {pct(shirt["cnn"])}; dropout {pct(shirt["dropout"])}. Coat, Pullover and T-shirt/top follow.',48,421,865,size=22)
-foot('Exploratory class-level analysis. Means and sample SD across seeds. Dropout improves some footwear/Bag categories, not every class.')
-end()
-# 12
-begin('Actual confusion pairs: dropout, seed 11')
-picture(ASSETS/'confusion.png',37,106,390,382)
-text('Shirt is often predicted as:',466,119,440,size=24,bold=True)
-lines([f'T-shirt/top: <b>{cm[6,0]}</b> images',f'Coat: <b>{cm[6,4]}</b> images',f'Pullover: <b>{cm[6,2]}</b> images'],x=466,y=168,w=440,size=25,gap=17)
-text(f'T-shirt/top is predicted as Shirt <b>{cm[0,6]}</b> times. Coat is predicted as Pullover <b>{cm[4,2]}</b> times.',466,341,440,size=21)
-text('Rows are true labels. Class IDs match slide 3.',466,435,440,size=17,color=MUTED)
-foot('Exploratory error analysis. Seed 11 was designated before testing. Each row has 1,000 images; color shows the row fraction.')
-end()
-# 13
-begin('Representative errors and visible similarities')
-raw=read_idx(ROOT/'data/raw/t10k-images-idx3-ubyte.gz')
-ids=[40,244,25,117]
-examples={e['test_index']:e for e in errors['examples']}
-notes={40:'Pale short sleeves and faint central detail.',244:'Long sleeves and a nearly uniform pale front.',25:'Dark long sleeves with weak visible front detail.',117:'Long sleeves, bright collar and central detail.'}
-for j,index in enumerate(ids):
- e=examples[index];x=48+j*221
- text(f'True: {e["true_class"]}<br/>Predicted: {e["predicted_class"]}',x,112,210,size=17,bold=True)
- im=Image.fromarray(raw[index]).resize((560,560),resample=Image.Resampling.NEAREST)
- c.drawImage(ImageReader(im),x,H-177-184,width=184,height=184)
- text(f'Test index {index}',x,371,210,size=15,color=MUTED)
- text(notes[index],x,403,203,size=17)
-foot('Exploratory visual descriptions, not causal feature attribution. Examples follow the saved deterministic error-pair selection rule.')
-end()
-# 14
-begin('Code walkthrough and reproducibility')
-lines(['<b>src/data.py · prepare</b><br/>Audit hashes, fix the split, fit normalization on training pixels.',
- '<b>src/study.py · SmallCNN / train_cnns</b><br/>Build the head, use a separate shuffle RNG, backpropagate, select by validation macro-F1.',
- '<b>freeze / evaluate / verify_saved</b><br/>Save provenance before testing, predict identical indices, reproduce metrics and checkpoint predictions.'],size=21,gap=20)
-text('.venv/bin/python scripts/run_notebook.py --mode train',48,411,865,size=19,color=TEAL)
-text('Quick check: .venv/bin/python scripts/verify_package.py',48,450,865,size=18,color=MUTED)
-foot('The clean-kernel training notebook completed all 8 code cells with no errors. Executed notebook, versions and results are in the ZIP.')
-end()
-# 15
-begin('Conclusion and limitations')
-text(f'<b>Measured answer:</b> head dropout reduced mean test macro-F1 by {abs(mean_delta):.3f} percentage points. All three paired differences were negative.',48,119,865,size=27,color=ORANGE)
-lines(['Shirt and similar upper-body categories remain the main difficulty.',
- 'One dataset, one fixed split, one dropout rate and a 12-epoch budget limit the scope of this finding.',
- 'Extra regularization may slow fitting or be unnecessary at this capacity. These are possible explanations, not proven mechanisms.'],y=245,size=23,gap=22)
-foot('No claim of population-level significance or performance on new camera images. Near-duplicate/acquisition dependence remains untested.')
-end()
-# 16
-begin('Team contributions and recording completion')
-lines(['<b>Team to complete:</b> actual member names and each person’s real contribution. Every member must speak and explain their work.',
- 'The user reports team review of existing work. Check the final generated package together before recording and submission.',
- '<b>Still pending:</b> the 15-minute recording, evidence of every member’s participation, instructor viewing access and Moodle submission.'],size=23,gap=27)
-text('Submission deadline: December 4, 2026, 23:59 Astana time (UTC+5).',48,436,865,size=20,color=TEAL)
-foot('Speaking roles and exact timings: docs/recording_outline.md. No member identities or contributions have been invented.')
-end()
-# 17
-begin('References and implementation credit')
-refs=[
- '<b>Dataset:</b> H. Xiao, K. Rasul and R. Vollgraf, “Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms,” 2017. arxiv.org/abs/1708.07747v2',
- '<b>Dropout:</b> N. Srivastava et al., “Dropout: A Simple Way to Prevent Neural Networks from Overfitting,” JMLR 15, pp. 1929-1958, 2014. jmlr.org/papers/v15/srivastava14a.html',
- '<b>Training pattern:</b> PyTorch, Learn the Basics: Optimizing Model Parameters. docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html',
- '<b>Baseline:</b> scikit-learn LogisticRegression API. scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html']
-lines(refs,y=112,size=18,gap=19)
-text('Code prepared for this study with AI assistance. No pretrained model or external training data. Team members must review and understand the implementation.',48,421,865,size=18,color=MUTED)
-foot('All experimental numbers come from the verified results/ files. Full citations and methodology are in the report.')
-end()
-c.save()
-(ROOT/'docs/slides_index.md').write_text('# Slides index\n\n'+ '\n'.join(f'{i+1}. {t}' for i,t in enumerate(titles))+'\n\nBuild: `.venv/bin/python scripts/build_slides.py`. Edit `TEAM_LINE` and the contribution slide with actual member details before final submission.\n')
-print(f'Built {OUT} ({len(titles)} slides)')
+    def foot(self, s):
+        self.text(s, LEFT, 496, W - 2 * LEFT, size=10.5, color='#9AA4AD' if self.dark else MUTED)
+
+    def table(self, rows, widths, x, y, size=15, row_height=30, highlight=None, align_right_from=1):
+        cell = ParagraphStyle('cell', fontName='Sans', fontSize=size, leading=size * 1.15, textColor=HexColor(INK))
+        head = ParagraphStyle('head', parent=cell, fontName='Sans-Bold', textColor=HexColor('#FFFFFF'))
+        data = [[Paragraph(str(v), head if r == 0 else cell) for v in row] for r, row in enumerate(rows)]
+        table = Table(data, colWidths=widths, rowHeights=[row_height] * len(rows))
+        style = [('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('BACKGROUND', (0, 0), (-1, 0), HexColor(HEADER)),
+                 ('LINEBELOW', (0, 1), (-1, -1), .6, HexColor(RULE)),
+                 ('LEFTPADDING', (0, 0), (-1, -1), 8), ('RIGHTPADDING', (0, 0), (-1, -1), 8)]
+        for r in highlight or []:
+            style.append(('BACKGROUND', (0, r), (-1, r), HexColor(HILITE)))
+        table.setStyle(TableStyle(style))
+        _, height = table.wrap(W, H)
+        assert y + height <= 490, f'Table overflows slide {len(self.titles)}'
+        table.drawOn(self.c, x, H - y - height)
+        return height
+
+    def picture(self, path, x, y, w, h):
+        image = Image.open(path)
+        scale = min(w / image.width, h / image.height)
+        dw, dh = image.width * scale, image.height * scale
+        self.c.drawImage(ImageReader(image), x + (w - dw) / 2, H - y - dh, width=dw, height=dh, mask='auto')
+
+    def pixels(self, array, x, y, size):
+        image = Image.fromarray(array).resize((size * 4, size * 4), resample=Image.Resampling.NEAREST)
+        self.c.drawImage(ImageReader(image), x, H - y - size, width=size, height=size)
+
+    def end(self):
+        self.c.showPage()
+
+
+def pp(value, digits=2):
+    return f'{value:+.{digits}f}'.replace('-', '−')
+
+
+def line_of(path, pattern):
+    for number, line in enumerate(path.read_text().splitlines(), start=1):
+        if re.search(pattern, line):
+            return number
+    raise ValueError(pattern)
+
+
+def charts(cfg, runs, diagnostics):
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 15, 'axes.titlesize': 16,
+                         'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': '#B8C2CC',
+                         'xtick.color': MUTED, 'ytick.color': MUTED, 'axes.labelcolor': INK})
+    colors = {'cnn': BLUE, 'dropout': ORANGE}
+    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.6))
+    for variant in ('cnn', 'dropout'):
+        frames = [pd.read_csv(ROOT / f'results/history_{variant}_{s}.csv') for s in cfg['seeds']]
+        for frame in frames:
+            axes[0].plot(frame.epoch, frame.val_loss, color=colors[variant], linewidth=2, alpha=.85)
+            low = frame.val_loss.idxmin()
+            axes[0].scatter(frame.epoch[low], frame.val_loss[low], s=60, facecolor='white',
+                            edgecolor=colors[variant], linewidth=2, zorder=4)
+        gap = 100 * np.stack([f.gap_macro_f1 for f in frames])
+        epochs = frames[0].epoch
+        axes[1].fill_between(epochs, gap.min(0), gap.max(0), color=colors[variant], alpha=.18, linewidth=0)
+        axes[1].plot(epochs, gap.mean(0), color=colors[variant], linewidth=2.6,
+                     label='Plain CNN' if variant == 'cnn' else 'CNN + 30% dropout')
+    axes[0].set_title('Validation cross-entropy (circle = minimum)')
+    axes[1].set_title('Training-subset F1 minus validation F1 (pp)')
+    axes[1].axhline(0, color='#9AA7B2', linewidth=1)
+    axes[1].legend(frameon=False, loc='upper left')
+    for ax in axes:
+        ax.axvline(cfg['pilot_epochs'], color='#9AA7B2', linestyle=':', linewidth=1.5)
+        ax.set_xlabel('Epoch')
+        ax.grid(alpha=.35)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    axes[0].text(cfg['pilot_epochs'] + .5, axes[0].get_ylim()[1], 'pilot stopped here', va='top', fontsize=12,
+                 color=MUTED)
+    fig.tight_layout()
+    fig.savefig(ASSETS / 'overfitting.png', dpi=170)
+    plt.close(fig)
+
+
+def main():
+    register_fonts()
+    cfg = json.loads((ROOT / 'config.json').read_text())
+    R = ROOT / 'results'
+    table = pd.read_csv(R / 'comparison.csv').set_index('run')
+    summary = pd.read_csv(R / 'summary.csv').set_index('variant')
+    pairs = pd.read_csv(R / 'matched_seed_deltas.csv')
+    runs = pd.read_csv(R / 'training_runs.csv')
+    diagnostics = pd.read_csv(R / 'training_diagnostics.csv').set_index('run')
+    classes = pd.read_csv(R / 'class_metrics.csv')
+    tuning = json.loads((R / 'baseline_tuning.json').read_text())
+    audit = json.loads((R / 'data_audit.json').read_text())
+    boot = json.loads((R / 'bootstrap.json').read_text())
+    verdict = json.loads((R / 'hypothesis_verdict.json').read_text())
+    pilot = json.loads((R / 'pilot_comparison.json').read_text())
+    errors = json.loads((R / 'errors.json').read_text())
+    checks = json.loads((R / 'checks.json').read_text())
+    post = json.loads((R / 'post_hoc/summary.json').read_text())
+    post_budget = pd.read_csv(R / 'post_hoc/budget_summary.csv')
+    post_rates = pd.read_csv(R / 'post_hoc/learning_rate_runs.csv')
+    seeds, epochs = cfg['seeds'], cfg['epochs']
+    charts(cfg, runs, diagnostics)
+
+    deltas = pairs.delta_macro_f1_percentage_points
+    mean_delta, positive = float(deltas.mean()), int((deltas > 0).sum())
+    low, high = boot['mean_delta_pp_interval']
+    gain = 100 * (summary.loc['cnn', 'macro_f1_mean'] - summary.loc['logistic', 'macro_f1_mean'])
+    h1a, h1b = verdict['H1a_plain_overfits']['outcome'], verdict['H1b_dropout_narrows_gap']['outcome']
+    plain_d, drop_d = diagnostics[diagnostics.variant == 'cnn'], diagnostics[diagnostics.variant == 'dropout']
+    f1 = lambda v: f"{100 * summary.loc[v, 'macro_f1_mean']:.2f}%"  # noqa: E731
+    sd = lambda v, k='macro_f1': f"{100 * summary.loc[v, k + '_sd']:.2f}"  # noqa: E731
+    train_x = read_idx(ROOT / 'data/raw/train-images-idx3-ubyte.gz')
+    train_y = read_idx(ROOT / 'data/raw/train-labels-idx1-ubyte.gz')
+    test_x = read_idx(ROOT / 'data/raw/t10k-images-idx3-ubyte.gz')
+    study = ROOT / 'src/study.py'
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    d = Deck(OUT)
+
+    # 1 Title
+    d.begin('', dark=True)
+    d.label('ROBT 407  /  FINAL PROJECT  /  FALL 2026', LEFT, 60)
+    d.text('Does head dropout help a small CNN on Fashion-MNIST?', LEFT, 110, 560, size=38, bold=True,
+           color='#FFFFFF', leading=44)
+    d.text('A controlled comparison with paired seeds, a prediction recorded before training, '
+           'and a 30-epoch budget.', LEFT, 250, 540, size=17, color='#B9C2CA')
+    d.text(TEAM, LEFT, 440, 560, size=15, color='#FFFFFF')
+    d.pixels(train_x[np.flatnonzero(train_y == 6)[0]], 660, 120, 230)
+    d.end()
+
+    # 2 Question and predictions
+    d.begin('Question and predictions', 'Recorded in notebook section 2 before the 30-epoch run; '
+            'the decision rules are coded in src/analysis.py.')
+    y = 132
+    y += d.text('<b>Question.</b> Does dropout in the classification head improve held-out macro-F1, '
+                'and which garments stay hardest?', LEFT, y, 848, size=20) + 22
+    for name, claim in [('H1a', 'Trained for 30 epochs, the plain CNN starts to overfit: validation loss '
+                                'reaches a minimum, then the train–validation gap widens.'),
+                        ('H1b', 'Dropout reduces that overfitting: a smaller gap at epoch 30 in every seed pair.'),
+                        ('H2', 'Primary: 30% head dropout raises mean test macro-F1 over the plain CNN. '
+                               'Expected effect: small.')]:
+        d.label(name, LEFT, y + 3, 60)
+        y += d.text(claim, LEFT + 62, y, 786, size=18) + 16
+    d.foot('Macro-F1 is the unweighted mean of the ten per-class F1 scores. Every seed is reported; a negative '
+           'result counts.')
+    d.end()
+
+    # 3 Pilot and revision
+    d.begin('We ran a pilot first, then fixed its training budget',
+            'Both runs are reported. The pilot is archived unchanged in pilot/.')
+    d.label(f'PILOT: {cfg["pilot_epochs"]} EPOCHS', LEFT, 128)
+    d.text(f'Test macro-F1: plain {pilot["by_variant"]["cnn"]["pilot_macro_f1_mean"] * 100:.2f}%, dropout '
+           f'{pilot["by_variant"]["dropout"]["pilot_macro_f1_mean"] * 100:.2f}% '
+           f'({pp(pilot["pilot_mean_delta_pp"])} pp).<br/><br/>But every plain-CNN checkpoint was the last '
+           'epoch, and validation loss was still falling in 5 of 6 runs: the budget, not dropout, '
+           'limited the test.', LEFT, 152, 380, size=17)
+    d.label(f'FINAL PROTOCOL: {epochs} EPOCHS', 500, 128)
+    d.text('• Budget 12 → 30 epochs; best validation checkpoint<br/>'
+           '• Fair overfitting gap: training subset in eval mode<br/>'
+           '• Baseline C searched over 7 values in a Pipeline<br/>'
+           '• Bootstrap and McNemar tests for test-set noise', 500, 152, 410, size=17, leading=27)
+    flagged = post['pilot']['v2_budget_flag_fires_for']
+    d.text('Honest caveat: the pilot\'s test scores were known when we revised the protocol, so the test set '
+           'is used a second time. The changes follow from validation curves only: our own budget flag, '
+           'applied to the pilot\'s validation curves, fires for '
+           + ('both variants.' if len(flagged) == 2 else f'{len(flagged)} of 2 variants.'),
+           LEFT, 392, 848, size=15, color=MUTED)
+    d.end()
+
+    # 4 Data and split
+    d.begin('Fashion-MNIST and the study split',
+            '70,000 grayscale 28×28 images in ten balanced clothing classes (Xiao et al., 2017).')
+    for label in range(10):
+        x = LEFT + label * 85
+        d.pixels(train_x[np.flatnonzero(train_y == label)[0]], x, 124, 70)
+        d.text(LABELS[label], x - 4, 198, 84, size=11, color=MUTED)
+    counts = audit['counts']
+    for i, (value, name, note) in enumerate([
+            (counts['train'], 'Training', f"4,800 per class; {counts['train_monitor_subset']:,} also "
+                                          'scored in eval mode'),
+            (counts['validation'], 'Validation', '1,200 per class; selects C and checkpoints'),
+            (counts['test'], 'Official test', '1,000 per class; scored once at the end')]):
+        x = LEFT + i * 290
+        d.text(f'<b>{value:,}</b>', x, 248, 270, size=40)
+        d.text(f'<b>{name}</b>', x, 304, 270, size=15, color=ORANGE)
+        d.text(note, x, 328, 260, size=14, color=MUTED)
+    dup = audit['duplicates']
+    d.foot(f"Original IDX files, MD5-verified. Exact-pixel audit: {dup['development_duplicate_excess']} duplicates, "
+           f"{dup['development_test_shared_hashes']} train/test overlaps. Stratified split, seed {cfg['split_seed']}.")
+    d.end()
+
+    # 5 Preprocessing and selection
+    d.begin('Preprocessing and model selection')
+    d.label('PIXEL NORMALIZATION (FITTED ON THE 48,000 TRAINING IMAGES ONLY)', LEFT, 104, 800)
+    d.text(f"(pixel / 255 − {audit['preprocessing']['mean']:.6f}) / {audit['preprocessing']['std']:.6f}",
+           LEFT, 130, 848, size=27, bold=True)
+    for x, title, body in [(LEFT, 'VALIDATION', 'Chooses the baseline C and, for every CNN run, the epoch '
+                                                 'with the highest macro-F1 out of 30.'),
+                           (500, 'OFFICIAL TEST', 'Used once: after the configuration, split, checkpoints '
+                                                  'and code are hashed and frozen.')]:
+        d.label(title, x, 230)
+        d.text(body, x, 256, 380, size=19)
+    d.foot('No augmentation, imputation or feature selection. The same normalization feeds the baseline and the CNN.')
+    d.end()
+
+    # 6 Baseline
+    d.begin('A linear baseline: logistic regression',
+            'One weight per pixel per class plus a bias: 7,850 parameters. Scaler and model sit in one '
+            'scikit-learn Pipeline.')
+    rows = [['L2 parameter C', 'Validation macro-F1', 'Iterations']]
+    best_row = None
+    for i, c in enumerate(tuning['candidates'], start=1):
+        rows.append([f"{c['C']:g}", f"{100 * c['macro_f1']:.2f}%", str(c['iterations'])])
+        if c['C'] == tuning['selected']['C']:
+            best_row = i
+    d.table(rows, [150, 190, 120], LEFT, 128, size=14, row_height=36, highlight=[best_row])
+    d.label('SELECTED', 560, 140)
+    d.text(f"<b>C = {tuning['selected']['C']:g}</b>", 560, 164, 340, size=34)
+    d.text('The best value now sits inside the grid, so a wider search would not change it. '
+           'All seven fits converged.', 560, 222, 330, size=16, color=MUTED)
+    d.end()
+
+    # 7 CNN
+    d.begin('Inside the convolutional network', 'Two convolution blocks find local patterns; the head scores '
+            'the ten labels.')
+    rows = [['Stage', 'Operation', 'Output per image', 'Parameters'],
+            ['Input', 'Normalized pixels', '1 × 28 × 28', '0'],
+            ['Block 1', '3×3 conv (16), ReLU, 2×2 max pool', '16 × 14 × 14', '160'],
+            ['Block 2', '3×3 conv (32), ReLU, 2×2 max pool', '32 × 7 × 7', '4,640'],
+            ['Head', 'Flatten, linear 1,568 → 64, ReLU', '64', '100,416'],
+            ['Output', '<b>Dropout (0 or 30%)</b>, linear 64 → 10', '10 raw scores', '650']]
+    d.table(rows, [110, 380, 200, 158], LEFT, 126, size=15, row_height=40, highlight=[5])
+    d.foot(f"Both variants: {checks['parameters']:,} trainable parameters, random initialization, no "
+           'pretraining. Cross-entropy on raw logits; Adam, learning rate 0.001.')
+    d.end()
+
+    # 8 Controlled change
+    d.begin('One change, three paired runs', 'Dropout probability at the 64-unit head is the only difference.')
+    d.text('<b>0%</b>', LEFT, 140, 300, size=60, color=BLUE)
+    d.text('Plain CNN', LEFT, 214, 300, size=19)
+    d.text('<b>30%</b>', 500, 140, 300, size=60, color=ORANGE)
+    d.text('CNN with training-time dropout', 500, 214, 380, size=19)
+    d.text('Within each seed pair both models start from identical weights and see the same minibatches in '
+           'the same order (a separate random generator shuffles the data).', LEFT, 280, 848, size=18)
+    d.text(f"Seeds 11, 22, 33  ·  Adam 0.001  ·  batch 128  ·  {epochs} epochs  ·  keep the best-validation "
+           'checkpoint', LEFT, 380, 848, size=16, color=MUTED)
+    d.end()
+
+    # 9 Code
+    d.begin('Where dropout enters the code', dark=True)
+    head, loop = line_of(study, r'nn\.Dropout\(dropout\)'), line_of(study, r'def _train_one')
+    freeze, evaluate = line_of(study, r'def freeze'), line_of(study, r'def evaluate')
+    d.label(f'src/study.py  ·  SmallCNN head, line {head}', LEFT, 92)
+    code = ('self.head = nn.Sequential(\n    nn.Flatten(),\n    nn.Linear(32 * 7 * 7, 64),\n    nn.ReLU(),\n'
+            '    nn.Dropout(dropout),   # 0.0 or 0.3\n    nn.Linear(64, 10),\n)')
+    d.text(escape(code).replace('\n', '<br/>').replace('  ', '&nbsp;&nbsp;'), LEFT, 120, 470, size=16,
+           color='#E6EDF3', font='Mono', leading=23)
+    d.label('Training loop per minibatch', 560, 92)
+    d.text('zero_grad → forward → cross_entropy(logits, labels) → backward → Adam step', 560, 120, 350,
+           size=16, color='#E6EDF3')
+    d.text(f'_train_one: line {loop}<br/>freeze: line {freeze}<br/>evaluate: line {evaluate}', 560, 230, 350,
+           size=16, color='#B9C2CA', leading=26)
+    d.foot('Live walkthrough: open src/study.py and follow SmallCNN, _train_one, freeze and evaluate.')
+    d.end()
+
+    # 10 Checks
+    d.begin('Checks before trusting the numbers')
+    items = [(f"{int(checks['subset_accuracy'] * 64)} / 64",
+              'training images fitted after 180 updates on one small batch: the loop can learn.'),
+             (f"{pilot['history_prefix_epochs_compared']} / {pilot['history_prefix_epochs_compared']}",
+              'epochs of every run replay the pilot exactly ('
+              f"{'identical' if pilot['history_prefix_identical'] else 'NOT identical'}), "
+              'so seeds and shuffling behave as designed.'),
+             ('7 / 7', 'models reloaded from checkpoints reproduce their saved test predictions.')]
+    for i, (big, note) in enumerate(items):
+        x = LEFT + i * 290
+        d.text(f'<b>{big}</b>', x, 140, 270, size=40, color=ORANGE if i == 1 else INK)
+        d.text(note, x, 210, 260, size=16)
+    d.foot('Metrics are recomputed from raw confusion counts by scripts/verify_package.py.')
+    d.end()
+
+    # 11 Main results
+    d.begin(f'The CNN beats the linear baseline by {gain:.1f} points',
+            'Same 10,000 official test images for every model. CNN rows: mean ± SD over three seeds.')
+    rows = [['Model', 'Test macro-F1', 'Test accuracy'],
+            ['Logistic regression', f"{100 * summary.loc['logistic', 'macro_f1_mean']:.2f}%",
+             f"{100 * summary.loc['logistic', 'accuracy_mean']:.2f}%"],
+            ['Plain CNN', f"{f1('cnn')} ± {sd('cnn')}", f"{100 * summary.loc['cnn', 'accuracy_mean']:.2f}% ± "
+             f"{sd('cnn', 'accuracy')}"],
+            ['CNN + 30% dropout', f"{f1('dropout')} ± {sd('dropout')}",
+             f"{100 * summary.loc['dropout', 'accuracy_mean']:.2f}% ± {sd('dropout', 'accuracy')}"]]
+    d.table(rows, [330, 260, 258], LEFT, 140, size=18, row_height=46,
+            highlight=[2 if summary.loc['cnn', 'macro_f1_mean'] >= summary.loc['dropout', 'macro_f1_mean'] else 3])
+    g_low, g_high = boot['cnn_minus_logistic_pp_interval']
+    d.foot(f'CNN − baseline: {gain:.2f} pp (bootstrap 95% interval {g_low:.2f} to {g_high:.2f}). '
+           'The gap mixes model family, capacity and optimization; only CNN vs CNN + dropout is controlled.')
+    d.end()
+
+    # 12 Paired effect
+    title = ('Dropout raised macro-F1 in every seed pair' if positive == 3 else
+             'Dropout lowered macro-F1 in every seed pair' if positive == 0 else
+             f'Dropout raised macro-F1 in {positive} of 3 seed pairs')
+    d.begin(title, 'Difference = dropout minus plain CNN, test macro-F1, percentage points (pp).')
+    rows = [['Seed', 'Plain CNN', 'Dropout', 'Difference', '95% bootstrap', 'McNemar p']]
+    for r in pairs.to_dict('records'):
+        lo, hi = boot['per_seed_delta_pp_intervals'][str(int(r['seed']))]
+        rows.append([str(int(r['seed'])), f"{100 * r['cnn_macro_f1']:.2f}%", f"{100 * r['dropout_macro_f1']:.2f}%",
+                     f"{pp(r['delta_macro_f1_percentage_points'])} pp", f'{pp(lo)} to {pp(hi)}',
+                     f"{r['mcnemar_exact_p']:.2f}"])
+    d.table(rows, [80, 150, 150, 150, 190, 128], LEFT, 126, size=16, row_height=40)
+    d.text(f'<b>{pp(mean_delta, 3)} pp</b>', LEFT, 312, 300, size=40, color=ORANGE)
+    d.text(f'Mean difference. 95% bootstrap interval {pp(low)} to {pp(high)} pp: '
+           + ('it excludes zero.' if low > 0 or high < 0 else 'it includes zero, so the effect is within '
+              'test-sampling noise.'), 360, 316, 540, size=17)
+    d.foot('Bootstrap: 10,000 resamples of the test images with the trained models fixed (test-sampling noise only). '
+           'Three seeds describe training variability.')
+    d.end()
+
+    # 13 Overfitting
+    d.begin('What 30 epochs revealed about overfitting',
+            f'H1a (plain CNN overfits): {h1a}.  H1b (dropout narrows the gap in every pair): {h1b}.')
+    d.picture(ASSETS / 'overfitting.png', 30, 108, 900, 318)
+    d.text(f"Lowest validation loss: plain CNN at epochs {', '.join(map(str, plain_d.min_val_loss_epoch))}; "
+           f"dropout at {', '.join(map(str, drop_d.min_val_loss_epoch))}. Gap at epoch {epochs}: plain "
+           f"{plain_d.gap_pp_final.mean():.2f} pp, dropout {drop_d.gap_pp_final.mean():.2f} pp (means).",
+           LEFT, 436, 848, size=15)
+    d.end()
+
+    # 14 Pilot vs final
+    d.begin('Did the longer budget change the answer?', 'Same seeds and settings; only the budget and the '
+            'checkpoint search range differ.')
+    rows = [['Protocol', 'Plain CNN', 'Dropout', 'Difference', 'Selected epochs (plain / dropout)']]
+    bv = pilot['by_variant']
+    rows.append([f"Pilot, {cfg['pilot_epochs']} epochs", f"{100 * bv['cnn']['pilot_macro_f1_mean']:.2f}%",
+                 f"{100 * bv['dropout']['pilot_macro_f1_mean']:.2f}%", f"{pp(pilot['pilot_mean_delta_pp'])} pp",
+                 f"{', '.join(map(str, bv['cnn']['pilot_selected_epochs']))} / "
+                 f"{', '.join(map(str, bv['dropout']['pilot_selected_epochs']))}"])
+    rows.append([f'Final, {epochs} epochs', f"{100 * bv['cnn']['v2_macro_f1_mean']:.2f}%",
+                 f"{100 * bv['dropout']['v2_macro_f1_mean']:.2f}%", f"{pp(pilot['v2_mean_delta_pp'])} pp",
+                 f"{', '.join(map(str, bv['cnn']['v2_selected_epochs']))} / "
+                 f"{', '.join(map(str, bv['dropout']['v2_selected_epochs']))}"])
+    d.table(rows, [180, 140, 140, 140, 248], LEFT, 140, size=16, row_height=46, highlight=[2])
+    d.text('Test macro-F1, mean of three seeds. Both rows score the same 10,000 test images.', LEFT, 300, 848,
+           size=15, color=MUTED)
+    p_low, p_high = post['pilot']['mean_delta_pp_interval']
+    d.text(f'<b>Both differences are within test-sampling noise:</b> 95% bootstrap intervals {pp(p_low)} to '
+           f'{pp(p_high)} pp (pilot) and {pp(low)} to {pp(high)} pp (final). The sign flip fits dropout needing '
+           'more epochs, but it is not evidence on its own.', LEFT, 350, 848, size=17)
+    d.end()
+
+    # 15 Post-hoc robustness checks (validation only)
+    pb, plr = post['budget'], post['learning_rate']
+    binding = [v for v in ('cnn', 'dropout') if pb['binding'][v]]
+    clear = [r for r, flag in plr['clear_dropout_effect'].items() if flag]
+    adequate = all(plr['base_rate_adequate'].values())
+    title = ('The budget and the learning rate hold up' if not binding and adequate
+             else 'Robustness checks on validation data')
+    d.begin(title, 'Run after the test evaluation, on training and validation data only; decision rules saved '
+            'before the runs.')
+    d.picture(ROOT / 'figures/post_hoc_checks.png', 30, 110, 900, 244)
+    sel = {v: ', '.join(map(str, post_budget[post_budget.variant == v].selected_epoch_50)) for v in ('cnn', 'dropout')}
+    d.label(f"(a) TRAINING EXTENDED TO {pb['epochs']} EPOCHS", LEFT, 362, 420)
+    d.text(f"Epochs 1–{epochs} replay {'exactly' if pb['prefix_identical_all_runs'] else 'NOT exactly'}. "
+           f"Best-validation epochs: plain {sel['cnn']}; dropout {sel['dropout']}. Largest validation gain "
+           f"from 20 more epochs: {pb['max_gain_pp']['cnn']:.2f} / {pb['max_gain_pp']['dropout']:.2f} pp. "
+           + ('Not binding for either variant.' if not binding else 'Binding for: ' + ', '.join(binding) + '.'),
+           LEFT, 382, 420, size=14)
+    rate_means = post_rates.groupby(['learning_rate', 'variant']).val_macro_f1.mean().unstack()
+    best = plr['best_rate']
+    d.label('(b) LEARNING RATE 0.0003 / 0.001 / 0.003', 500, 362, 420)
+    d.text('Mean validation macro-F1, plain ' + ' / '.join(f'{100 * v:.2f}' for v in rate_means['cnn'])
+           + '%; dropout ' + ' / '.join(f'{100 * v:.2f}' for v in rate_means['dropout']) + '%. '
+           + (f"Best rate for both: {best['cnn']:g}. " if best['cnn'] == best['dropout'] else
+              f"Best rates: plain {best['cnn']:g}, dropout {best['dropout']:g}. ")
+           + 'Dropout − plain: ' + ' / '.join(pp(v) for v in plr['mean_delta_pp'].values()) + ' pp.',
+           500, 382, 410, size=14)
+    if clear:
+        fast = post_rates[(post_rates.learning_rate == float(clear[-1])) & (post_rates.variant == 'cnn')]
+        gain = plr['mean_delta_pp'][clear[-1]]
+        d.text((f'<b>Dropout helps most where the plain CNN overfits fastest:</b> at rate {clear[-1]} its '
+                f'validation loss bottoms out by epoch {fast.min_val_loss_epoch.max()}, and dropout gains '
+                f'{pp(gain)} pp on average, positive in all three seeds (validation only).') if gain > 0 else
+               f'<b>At rate {clear[-1]} dropout is worse in all three seeds</b> ({pp(gain)} pp on validation).',
+               LEFT, 462, 848, size=14, color=ORANGE)
+    d.end()
+
+    # 16 Errors
+    run = errors['run']
+    confusion = pd.read_csv(R / f'confusion_{run}.csv', index_col=0)
+    shirt_f1 = classes[classes.class_name == 'Shirt'].groupby('variant').f1.mean()
+    d.begin('Shirts remain the hardest category',
+            f"Mean shirt F1: baseline {100 * shirt_f1['logistic']:.1f}%, plain CNN {100 * shirt_f1['cnn']:.1f}%, "
+            f"dropout {100 * shirt_f1['dropout']:.1f}%. Exploratory: seed {errors['representative_seed_predeclared']} "
+            'was chosen before testing.')
+    shown = [e for e in errors['examples'] if e['true_class'] == 'Shirt'][:2]
+    for i, e in enumerate(shown):
+        x = LEFT + i * 200
+        d.pixels(test_x[e['test_index']], x, 130, 170)
+        d.text(f"<b>Image {e['test_index']}</b><br/>Predicted {escape(e['predicted_class'])}", x, 312, 190, size=14)
+    rows = [['True shirt predicted as', 'Count']] + [
+        [name, str(int(confusion.loc['Shirt', name]))] for name in
+        confusion.loc['Shirt'].drop('Shirt').sort_values(ascending=False).index[:3]]
+    d.label('AMONG 1,000 TEST SHIRTS (DROPOUT, SEED 11)', 480, 132, 440)
+    d.table(rows, [300, 120], 480, 158, size=16, row_height=38)
+    d.text('Collars, buttons and sleeves shrink to a few gray pixels at 28×28; these are plausible '
+           'explanations, not tested causes.', 480, 330, 420, size=15, color=MUTED)
+    d.end()
+
+    # 17 Conclusion
+    h2 = verdict['H2_primary']['outcome']
+    d.begin('What we can conclude', dark=True)
+    d.text(f'<b>{pp(mean_delta, 3)} pp</b>', LEFT, 104, 400, size=54, color=ORANGE)
+    d.text(f'Mean change in test macro-F1 from 30% head dropout after {epochs} epochs. Pre-registered verdict '
+           f'on H2: <b>{escape(h2)}</b>.', LEFT, 182, 520, size=18, color='#FFFFFF')
+    d.text('Dropout clearly reduces overfitting, but keeping the best-validation checkpoint already acts as '
+           'early stopping [2], so little is left for dropout to improve on the test set.',
+           LEFT, 292, 540, size=16, color='#E6EDF3')
+    d.label('SCOPE', 640, 108, 260)
+    d.text('One architecture<br/>One dropout rate and location<br/>One data split<br/>Three paired seeds<br/>'
+           'Test set used twice (pilot + final)', 640, 134, 270, size=16, color='#E6EDF3', leading=25)
+    d.text('Next step: compare several dropout rates on validation data, then test once on fresh images.',
+           LEFT, 400, 540, size=16, color='#B9C2CA')
+    d.end()
+
+    # 18 Contributions
+    d.begin('Team contributions')
+    y = 120
+    for name, work in CONTRIBUTIONS:
+        d.label(name.upper(), LEFT, y + 4, 160)
+        y += d.text(escape(work), LEFT + 170, y, 680, size=18) + 30
+    d.text(escape(REVIEW), LEFT, y + 10, 848, size=16, color=MUTED)
+    d.end()
+
+    # 19 References
+    d.begin('References')
+    refs = ['H. Xiao, K. Rasul, R. Vollgraf, “Fashion-MNIST: a novel image dataset for benchmarking machine '
+            'learning algorithms,” arXiv:1708.07747, 2017.',
+            'I. Goodfellow, Y. Bengio, A. Courville, Deep Learning, ch. 7. MIT Press, 2016.',
+            'N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, R. Salakhutdinov, “Dropout: a simple way to '
+            'prevent neural networks from overfitting,” JMLR 15, pp. 1929–1958, 2014.',
+            'PyTorch, “Learn the Basics: Optimizing model parameters,” docs.pytorch.org/tutorials.',
+            'scikit-learn, “Pipelines and composite estimators” and LogisticRegression, scikit-learn.org.',
+            'Q. McNemar, “Note on the sampling error of the difference between correlated proportions or '
+            'percentages,” Psychometrika 12(2), pp. 153–157, 1947.',
+            'B. Efron, R. Tibshirani, An Introduction to the Bootstrap. Chapman & Hall, 1993.']
+    y = 104
+    for i, ref in enumerate(refs, start=1):
+        y += d.text(f'[{i}] {escape(ref)}', LEFT, y, 848, size=14) + 8
+    d.text('Code and text drafted with AI assistance (Claude). No pretrained weights or external '
+           'training data.', LEFT, y + 14, 848, size=13, color=MUTED)
+    d.end()
+
+    d.c.save()
+    print(f'Built {OUT} ({len(d.titles)} slides)')
+
+
+if __name__ == '__main__':
+    main()

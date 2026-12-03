@@ -1,0 +1,39 @@
+{
+  "H2_primary": {
+    "rule": "Directional support if the mean paired test macro-F1 difference (dropout - plain, three seeds) is positive; consistent if every seed is positive. The paired bootstrap interval reports whether the mean exceeds test-sampling noise; it does not decide support.",
+    "mean_delta_pp": 0.1650240054549242,
+    "per_seed_delta_pp": [
+      0.17238344356157453,
+      -0.03365788719730256,
+      0.35634646000050063
+    ],
+    "positive_seeds": 2,
+    "bootstrap_95_interval_pp": [
+      -0.09632890050186749,
+      0.4274654802740378
+    ],
+    "interval_excludes_zero": false,
+    "outcome": "directionally supported: seeds disagree"
+  },
+  "H1a_plain_overfits": {
+    "rule": "For every plain-CNN seed, minimum validation loss occurs by epoch 27 and the eval-mode train-validation macro-F1 gap at the final epoch exceeds the gap at that minimum.",
+    "outcome": "supported"
+  },
+  "H1b_dropout_narrows_gap": {
+    "rule": "At the final epoch the eval-mode train-validation macro-F1 gap is smaller for dropout than for the plain CNN in every seed pair.",
+    "pairs_narrower": [
+      true,
+      true,
+      true
+    ],
+    "outcome": "supported"
+  },
+  "budget_adequacy": {
+    "rule": "A variant is flagged if its selected checkpoint lies in the last three epochs for at least two of three seeds.",
+    "selected_in_last_3_epochs": {
+      "cnn": 0,
+      "dropout": 0
+    },
+    "flagged": []
+  }
+}

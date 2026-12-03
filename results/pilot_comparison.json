@@ -1,0 +1,58 @@
+{
+  "pilot_epochs": 12,
+  "v2_epochs": 30,
+  "history_prefix_epochs_compared": 12,
+  "history_prefix_max_abs_difference": {
+    "cnn_11": 0.0,
+    "cnn_22": 0.0,
+    "cnn_33": 0.0,
+    "dropout_11": 0.0,
+    "dropout_22": 0.0,
+    "dropout_33": 0.0
+  },
+  "history_prefix_identical": true,
+  "pilot_mean_delta_pp": -0.22106160013025308,
+  "v2_mean_delta_pp": 0.1650240054549242,
+  "by_variant": {
+    "logistic": {
+      "pilot_macro_f1_mean": 0.8441194455318181,
+      "v2_macro_f1_mean": 0.8441194455318181,
+      "pilot_macro_f1_sd": null,
+      "v2_macro_f1_sd": null,
+      "pilot_selected_epochs": [],
+      "v2_selected_epochs": []
+    },
+    "cnn": {
+      "pilot_macro_f1_mean": 0.9092737598207176,
+      "v2_macro_f1_mean": 0.9115440183664911,
+      "pilot_macro_f1_sd": 0.00016666607659862324,
+      "v2_macro_f1_sd": 0.002421141347439738,
+      "pilot_selected_epochs": [
+        12,
+        12,
+        12
+      ],
+      "v2_selected_epochs": [
+        15,
+        19,
+        12
+      ]
+    },
+    "dropout": {
+      "pilot_macro_f1_mean": 0.907063143819415,
+      "v2_macro_f1_mean": 0.9131942584210403,
+      "pilot_macro_f1_sd": 0.00145736316748695,
+      "v2_macro_f1_sd": 0.00047326096712767626,
+      "pilot_selected_epochs": [
+        9,
+        12,
+        12
+      ],
+      "v2_selected_epochs": [
+        26,
+        19,
+        27
+      ]
+    }
+  }
+}

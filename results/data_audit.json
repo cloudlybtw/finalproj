@@ -24,7 +24,8 @@
   "counts": {
     "train": 48000,
     "validation": 12000,
-    "test": 10000
+    "test": 10000,
+    "train_monitor_subset": 12000
   },
   "class_counts": {
     "original_train": [
@@ -74,23 +75,43 @@
       1000,
       1000,
       1000
+    ],
+    "train_monitor_subset": [
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200
     ]
   },
-  "missing_pixels": 0,
-  "missing_labels": 0,
+  "completeness": {
+    "idx_payload_matches_header": true,
+    "labels_outside_0_9": 0,
+    "note": "IDX stores fixed-size uint8 records, so a pixel or label cannot be individually missing; completeness is the payload-size check above."
+  },
   "pixel_dtype": "uint8",
-  "pixel_range": [
-    0,
-    255
-  ],
+  "pixel_range": {
+    "development": [
+      0,
+      255
+    ],
+    "test": [
+      0,
+      255
+    ]
+  },
   "duplicates": {
-    "train_duplicate_excess": 0,
+    "development_duplicate_excess": 0,
     "test_duplicate_excess": 0,
-    "train_test_shared_hashes": 0,
-    "development_rows_matching_test": 0,
+    "development_test_shared_hashes": 0,
     "development_conflicting_label_groups": 0,
-    "excluded_total": 0,
-    "remaining_cross_partition_hash_overlap": 0
+    "development_excluded_total": 0,
+    "cross_partition_hash_overlap_after_split": 0
   },
   "policy": "Preserve full official test set. Exclude development hashes present in test. Exclude conflicting-label development hash groups. Keep lowest original index per remaining exact-image hash. Then fixed stratified split.",
   "preprocessing": {
