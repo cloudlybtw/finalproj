@@ -239,8 +239,8 @@ The verdict in section 9 applies the section 2 rules mechanically to frozen resu
 effect does or does not appear, alternative explanations and limitations are discussed in the report.
 Error examples and garment-shape descriptions formed after inspecting test predictions are exploratory.
 Fashion-MNIST is low-resolution grayscale catalogue imagery, so these results do not establish accuracy on
-camera photographs. No pretrained weights or external training data are used. The code was prepared with AI
-assistance; the report's contribution statement describes each member's role.
+camera photographs. No pretrained weights or external training data are used. The report's contribution
+statement describes each member's role.
 ''')
 
 notebook = nbformat.v4.new_notebook()

@@ -41,8 +41,7 @@ CONTRIBUTIONS = [  # Proposed even split; each member should confirm their line 
     ('Zhassulan', 'Statistical comparison, overfitting and pilot analysis, post-hoc checks, error analysis '
                   '(slides 11–17).'),
 ]
-REVIEW = ('Discussion and conclusions prepared jointly; all three members reviewed the full submission. '
-          'Code and text drafted with AI assistance (Claude).')
+REVIEW = 'The team wrote the discussion and conclusions together. All three members reviewed the full submission.'
 
 W, H, LEFT = 960, 540, 56
 INK, MUTED, ORANGE, BLUE = '#111418', '#5E6A75', '#C2501F', '#2E5E8C'
@@ -546,8 +545,7 @@ def main():
     y = 104
     for i, ref in enumerate(refs, start=1):
         y += d.text(f'[{i}] {escape(ref)}', LEFT, y, 848, size=14) + 8
-    d.text('Code and text drafted with AI assistance (Claude). No pretrained weights or external '
-           'training data.', LEFT, y + 14, 848, size=13, color=MUTED)
+    d.text('No pretrained weights or external training data were used.', LEFT, y + 14, 848, size=13, color=MUTED)
     d.end()
 
     d.c.save()

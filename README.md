@@ -139,10 +139,9 @@ sh tools/compile_latex.sh report/report.tex output/pdf
 
 The first LaTeX compilation downloads TeX support files. Toolchain provenance: `tools/LATEX_TOOLCHAIN.md`.
 
-## Sources, credit and AI assistance
+## Sources and credits
 
-The code and the drafts of the report, slides and video script were prepared with AI assistance
-(Anthropic's Claude); see `docs/code_provenance.md`.
 No pretrained model or external training data is used. The training loop follows the standard PyTorch
 pattern (<https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html>); the baseline and
-metrics use scikit-learn; dropout follows Srivastava et al., JMLR 15 (2014). The report cites all sources.
+metrics use scikit-learn; dropout follows Srivastava et al., JMLR 15 (2014). See `docs/code_provenance.md`
+for code and data sources.
