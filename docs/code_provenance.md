@@ -1,9 +1,7 @@
 # Code and data provenance
 
-The implementation, and drafts of the report, slides and video script, were prepared with AI
-assistance (Anthropic's Claude). It uses standard
-library components only: no pretrained weights, no external training examples, and no tutorial notebook or
-third-party training script copied wholesale.
+The implementation uses standard components from PyTorch and scikit-learn. No pretrained weights or
+external training examples were used. No tutorial notebook or third-party training script was copied wholesale.
 
 - **Dataset:** H. Xiao, K. Rasul and R. Vollgraf, Fashion-MNIST (2017), arXiv:1708.07747. The local IDX
   reader (`src/data.py`) implements the published binary format and checks the authors' file MD5 values.

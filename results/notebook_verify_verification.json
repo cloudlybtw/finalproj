@@ -14,5 +14,11 @@
       "change": "Team line updated to full names; no code cell or output changed.",
       "sha256_after_edit": "f38e6e4a6f98b765e6de50508f8e3e1015ca4a93cc1f437e26ce2fabd05a5e6c"
     }
-  ]
+  ],
+  "packaged_notebook": {
+    "path": "notebooks/fashion_mnist.verified.ipynb",
+    "checked_at_utc": "2026-12-04T22:54:16.342682+00:00",
+    "change": "Closing Markdown revised and the figure log uses a project-relative path. Code cell sources and numerical outputs are unchanged.",
+    "sha256": "b26d32df6756cf50ecc290cfb01885f0f4849d368948578c8ebdeb94c8bf01ff"
+  }
 }

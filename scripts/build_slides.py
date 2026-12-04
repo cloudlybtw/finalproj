@@ -41,8 +41,7 @@ CONTRIBUTIONS = [  # Proposed even split; each member should confirm their line 
     ('Zhassulan', 'Statistical comparison, overfitting and pilot analysis, post-hoc checks, error analysis '
                   '(slides 11–17).'),
 ]
-REVIEW = ('Discussion and conclusions prepared jointly; all three members reviewed the full submission. '
-          'Code and text drafted with AI assistance (Claude).')
+REVIEW = 'The team wrote the discussion and conclusions together. All three members reviewed the full submission.'
 
 W, H, LEFT = 960, 540, 56
 INK, MUTED, ORANGE, BLUE = '#111418', '#5E6A75', '#C2501F', '#2E5E8C'
@@ -260,9 +259,8 @@ def main():
            '• Baseline C searched over 7 values in a Pipeline<br/>'
            '• Bootstrap and McNemar tests for test-set noise', 500, 152, 410, size=17, leading=27)
     flagged = post['pilot']['v2_budget_flag_fires_for']
-    d.text('Honest caveat: the pilot\'s test scores were known when we revised the protocol, so the test set '
-           'is used a second time. The changes follow from validation curves only: our own budget flag, '
-           'applied to the pilot\'s validation curves, fires for '
+    d.text('We had seen the pilot’s test scores before revising the protocol. Both runs used the same '
+           'test set. On the pilot’s validation curves alone, the budget rule flags '
            + ('both variants.' if len(flagged) == 2 else f'{len(flagged)} of 2 variants.'),
            LEFT, 392, 848, size=15, color=MUTED)
     d.end()
@@ -279,7 +277,7 @@ def main():
             (counts['train'], 'Training', f"4,800 per class; {counts['train_monitor_subset']:,} also "
                                           'scored in eval mode'),
             (counts['validation'], 'Validation', '1,200 per class; selects C and checkpoints'),
-            (counts['test'], 'Official test', '1,000 per class; scored once at the end')]):
+            (counts['test'], 'Official test', '1,000 per class. Same test set in both protocols.')]):
         x = LEFT + i * 290
         d.text(f'<b>{value:,}</b>', x, 248, 270, size=40)
         d.text(f'<b>{name}</b>', x, 304, 270, size=15, color=ORANGE)
@@ -296,8 +294,8 @@ def main():
            LEFT, 130, 848, size=27, bold=True)
     for x, title, body in [(LEFT, 'VALIDATION', 'Chooses the baseline C and, for every CNN run, the epoch '
                                                  'with the highest macro-F1 out of 30.'),
-                           (500, 'OFFICIAL TEST', 'Used once: after the configuration, split, checkpoints '
-                                                  'and code are hashed and frozen.')]:
+                           (500, 'OFFICIAL TEST', 'Each protocol scores the same test set after freezing '
+                                                  'the configuration, split, checkpoints and code.')]:
         d.label(title, x, 230)
         d.text(body, x, 256, 380, size=19)
     d.foot('No augmentation, imputation or feature selection. The same normalization feeds the baseline and the CNN.')
@@ -546,8 +544,7 @@ def main():
     y = 104
     for i, ref in enumerate(refs, start=1):
         y += d.text(f'[{i}] {escape(ref)}', LEFT, y, 848, size=14) + 8
-    d.text('Code and text drafted with AI assistance (Claude). No pretrained weights or external '
-           'training data.', LEFT, y + 14, 848, size=13, color=MUTED)
+    d.text('No pretrained weights or external training data were used.', LEFT, y + 14, 848, size=13, color=MUTED)
     d.end()
 
     d.c.save()

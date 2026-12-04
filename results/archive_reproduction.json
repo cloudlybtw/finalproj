@@ -45,5 +45,11 @@
     "dropout_22": 140.2839329559356,
     "dropout_33": 141.8805611669086
   },
-  "note": "Reported times are from the original run; reproduction times are recorded here only."
+  "note": "Reported times are from the original run; reproduction times are recorded here only.",
+  "packaged_notebook": {
+    "path": "verification/fashion_mnist.retrained.ipynb",
+    "checked_at_utc": "2026-12-04T22:54:16.372782+00:00",
+    "change": "Closing Markdown revised and the figure log uses a project-relative path. Code cell sources and numerical outputs are unchanged.",
+    "sha256": "4137b5687bcf38a68335ca0ba83e5cf65126bb1a66d792f612caed5a402f503b"
+  }
 }

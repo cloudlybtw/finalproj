@@ -225,7 +225,7 @@ def main():
     confusion_panels(saved, cfg)
     class_f1(pd.read_csv(results / 'class_metrics.csv'))
     representative_errors(json.loads((results / 'errors.json').read_text()))
-    print('Figures written to', ROOT / 'figures')
+    print('Figures written to figures/ (relative to the project root)')
 
 
 if __name__ == '__main__':
