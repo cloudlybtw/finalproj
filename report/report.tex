@@ -63,8 +63,8 @@ validation curves showed the budget, not the comparison, was binding: every plai
 final epoch and validation loss was still falling in five of six runs, leaving little overfitting for
 dropout to correct. The final protocol extends the budget to 30 epochs (the maximum suggested in the project
 brief), measures overfitting like-for-like, widens the baseline search and adds test-sampling uncertainty.
-The pilot's test scores were known when it was written, so the official test set is used twice;
-Section~\ref{sec:testuse} explains why no conclusion depends on that, and both runs are reported.
+We had seen the pilot's test scores when we revised the protocol. Both protocols used the same official
+test set (Section~\ref{sec:testuse}).
 
 \section{Dataset and Evaluation Design}
 \subsection{Provenance, target, and inclusion rules}
@@ -87,7 +87,7 @@ identifiers exist, so near duplicates cannot be excluded; we claim protection ag
 \midrule Training & 48,000 & 4,800 & Fit weights and scaler \\
 \quad monitor subset & 12,000 & 1,200 & Eval-mode training fit \\
 Validation & 12,000 & 1,200 & Select $C$ and checkpoints \\
-Official test & 10,000 & 1,000 & Scored once, after freeze \\
+Official test & 10,000 & 1,000 & Score after each freeze \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -389,21 +389,18 @@ effect size depends on how fast the reference network overfits: under more aggre
 matter more than in our best-tuned setting, where checkpoint selection already limits overfitting.
 
 Validation macro-F1 exceeds test macro-F1 for all seven models, by \ValTestMin--\ValTestMax~pp. Selecting
-the best of 30 epochs or seven $C$ values makes validation scores optimistic, and the official test split may
-differ slightly from a random validation split; we did not test which dominates. Because every model is
-affected and compared on the same test images, the comparisons above are unaffected.
+the best of 30 epochs or seven $C$ values can make validation scores optimistic. Differences between the
+official test split and our validation split may also contribute. We compared all models on the same test
+images, so the paired estimates describe performance on those images.
 
-\emph{Test-set use.}\label{sec:testuse} The official test set was evaluated twice, once per protocol, each
-time after the procedure was frozen and hashed, and never to choose a model, checkpoint or setting. Four facts
-bound what the second evaluation could influence. The revision was triggered by validation evidence: the
-final protocol's budget flag, applied to the pilot's validation histories alone, fires for both variants
+\emph{Test-set use.}\label{sec:testuse} Each protocol evaluated the same official test set after freezing
+and hashing its choices. We had already seen the pilot's test scores when revising the protocol. The
+final protocol's budget rule flags both variants using only the pilot's validation histories
 (checkpoints in the last three epochs for \PilotFlagPlain\ of 3 plain and \PilotFlagDrop\ of 3 dropout seeds).
-It changed only the CNN budget, the width of the baseline grid (which selects the same $C$) and the
-measurements; data, split, seeds, architecture, optimizer and primary metric are unchanged, and the first
-\PilotEpochs\ epochs replay the pilot exactly. H1a and H1b are decided from training
-and validation data alone. And the primary conclusion is the same under both protocols: the pilot's paired
-difference also lies within test-sampling noise. Strictly, the final test is nevertheless not untouched,
-which is why both outcomes are reported.
+The revision extended the CNN budget, widened the baseline grid (which selects the same $C$), and added
+measurements. The first \PilotEpochs\ epochs reproduce the pilot exactly, and H1a and H1b use only
+training and validation data. The dropout intervals for both protocols include zero. Independent
+confirmation of the test effect requires a fresh holdout.
 
 Several limits bound the conclusions. One split, one architecture, one dropout rate and location, and three
 seeds cannot establish a general effect of dropout; the dropout rate was prescribed, the learning rate was
@@ -416,18 +413,16 @@ inspection describes errors but cannot establish their mechanisms.
 
 \section{Reproducibility and Verification}
 The source notebook is the entry point. A fresh-kernel run of
-\texttt{python scripts/run\_notebook.py -{}-mode train} executed every code cell without errors; it records
-the pre-registered predictions, audit, checks, baseline search, six CNN fits, freeze, single test
-evaluation, coded verdict and figures. A \texttt{verify} mode replays the evidence: it reloads all seven
-checkpoints, reproduces their test predictions exactly and recomputes every metric. The package contains the
-pinned dependencies, configuration and seeds, split indices, per-epoch histories, checkpoints, predictions,
-the archived pilot and the report sources, which use the unmodified IEEEtran class~\cite{ieeetran}.
-From a fresh extraction of the code archive, a new virtual environment built from the pinned requirements
-and re-downloaded data, retraining every model reproduced all seven test-prediction vectors, every selected
-epoch and every learning-curve value exactly on the same hardware. The post-hoc checks are rerun by
-\texttt{scripts/post\_hoc\_checks.py}; a second executed notebook re-derives their summaries from the saved
-histories, and \texttt{scripts/verify\_package.py} repeats that check.
+\texttt{python scripts/run\_notebook.py -{}-mode train} executed every code cell without errors, from data
+audit through training, test evaluation and figures. The \texttt{verify} mode reloads all seven checkpoints,
+reproduces their test predictions exactly and recomputes every metric. The ZIP includes pinned dependencies,
+configuration, seeds, split indices, histories, checkpoints, predictions, the pilot and the IEEEtran
+report sources~\cite{ieeetran}. Retraining from a fresh ZIP extraction with pinned dependencies and downloaded
+data reproduced all seven prediction vectors, selected epochs and learning curves exactly on the same
+hardware. A second executed notebook and \texttt{scripts/verify\_package.py} recompute the post-hoc summaries
+from the saved histories.
 
+\newpage
 \section{Conclusion}
 Trained for \Epochs{} epochs, the plain CNN overfits and head dropout ($p=0.30$) clearly reduces that
 overfitting, but it raises mean test macro-F1 by only \MeanDeltaAbs~pp (from \PlainFone\% to \DropFone\%), with

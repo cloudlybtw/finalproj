@@ -72,6 +72,10 @@ Quick checks without retraining:
 `verify` mode reloads every checkpoint and confirms its predictions on all 10,000 test images, recomputes
 every metric and regenerates the tables and figures. It does not retrain.
 
+The hashes in `results/archive_reproduction.json` describe the files used in the recorded retraining run.
+The notebook verification records also give the hashes of the edited notebook copies. To check the current
+release files, run `scripts/verify_package.py` from an extracted copy of the ZIP.
+
 Post-hoc robustness checks (validation data only, run after the test evaluation; decision rules saved in
 `results/post_hoc/plan.json` before the runs):
 
